@@ -1,5 +1,5 @@
 [versions]
-  project = "1.0.0"
+  project = "1.1.0"
   jdk = "27"
   kotlin = "2.5.0"
   kotlinx-serialization = "1.10.0"
