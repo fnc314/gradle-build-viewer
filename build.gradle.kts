@@ -17,7 +17,7 @@ dependencies {
 }
 
 gradlePlugin {
-  website.set("https://fnc314.github.io/gradle-build-viewer/")
+  website.set("https://gradle-build-viewer.fnc314.dev/")
   vcsUrl.set("https://github.com/fnc314/gradle-build-viewer.git")
 
   val pluginTags = listOf(
