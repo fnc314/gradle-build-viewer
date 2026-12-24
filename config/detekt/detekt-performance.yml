@@ -1,0 +1,28 @@
+performance:
+  active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpreadOperator
+  # ELI5: Warns about the spread operator (*array) in function calls because it copies the entire array behind the scenes.
+  # Type: Boolean
+  # Docs: https://detekt.dev/docs/rules/performance#spreadoperator
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpreadOperator:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**']
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: UnnecessaryPartOfBinaryExpression
+  # ELI5: Flags unnecessary binary checks that can be simplified.
+  # Type: Boolean
+  # Docs: https://detekt.dev/docs/rules/performance#unnecessarypartofbinaryexpression
+  # ─────────────────────────────────────────────────────────────────────────────
+  UnnecessaryPartOfBinaryExpression:
+    active: false
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: UnnecessaryTemporaryInstantiation
+  # ELI5: Flags temporary object allocations like '123.toString()' instead of direct conversions.
+  # Type: Boolean
+  # Docs: https://detekt.dev/docs/rules/performance#unnecessarytemporaryinstantiation
+  # ─────────────────────────────────────────────────────────────────────────────
+  UnnecessaryTemporaryInstantiation:
+    active: true
+

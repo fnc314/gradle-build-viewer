@@ -1,0 +1,31 @@
+[versions]
+  project = "1.0.0"
+  jdk = "27"
+  kotlin = "2.5.0"
+  kotlinx-serialization = "1.10.0"
+  gradle-plugin-publish = "2.2.1"
+  dokka = "2.3.1"
+  detekt = "2.0.0-alpha.8"
+  konsist = "1.0.0-beta.1"
+
+[libraries]
+  kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
+  kotlin-serialization-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-serialization", version.ref = "kotlin" }
+  kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
+  kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+  gradle-plugin-publish = { group = "com.gradle.plugin-publish", name = "com.gradle.plugin-publish.gradle.plugin", version.ref = "gradle-plugin-publish" }
+  dokka-gradle-plugin = { group = "org.jetbrains.dokka", name = "dokka-gradle-plugin", version.ref = "dokka" }
+  detekt-gradle-plugin = { group = "dev.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
+  detekt-rules-ktlint-wrapper = { group = "dev.detekt", name = "detekt-rules-ktlint-wrapper", version.ref = "detekt" }
+  konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
+
+[plugins]
+  kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+  kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+  gradle-plugin-publish = { id = "com.gradle.plugin-publish", version.ref = "gradle-plugin-publish" }
+  dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
+  detekt = { id = "dev.detekt", version.ref = "detekt" }
+  buildviewer-kotlin-plugin = { id = "buildviewer.kotlin-plugin" }
+  buildviewer-dokka = { id = "buildviewer.dokka" }
+  buildviewer-detekt = { id = "buildviewer.detekt" }
+  buildviewer-publishing = { id = "buildviewer.publishing" }

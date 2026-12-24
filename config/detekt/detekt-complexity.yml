@@ -1,0 +1,160 @@
+complexity:
+  active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: CognitiveComplexMethod
+  # ELI5: Measures how hard a function is to mentally simulate; flags functions requiring high mental effort.
+  # Type: Int (cognitive complexity threshold)
+  # Docs: https://detekt.dev/docs/rules/complexity#cognitivecomplexmethod
+  # ─────────────────────────────────────────────────────────────────────────────
+  CognitiveComplexMethod:
+    active: false
+    allowedComplexity: 15
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ComplexCondition
+  # ELI5: Stops if-statements from chaining too many "&&" and "||" conditions together into unreadable logic.
+  # Type: Int (max number of conditions)
+  # Docs: https://detekt.dev/docs/rules/complexity#complexcondition
+  # ─────────────────────────────────────────────────────────────────────────────
+  ComplexCondition:
+    active: true
+    allowedConditions: 4
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ComplexInterface
+  # ELI5: Warns when an interface has too many methods or properties, violating the Interface Segregation Principle.
+  # Type: Int (max interface members)
+  # Docs: https://detekt.dev/docs/rules/complexity#complexinterface
+  # ─────────────────────────────────────────────────────────────────────────────
+  ComplexInterface:
+    active: false
+    ignoreOverloaded: false
+    includePrivateDeclarations: false
+    includeStaticDeclarations: false
+    allowedDefinitions: 10
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: CyclomaticComplexMethod
+  # ELI5: Measures the number of independent execution paths through a method; flags overly branchy functions.
+  # Type: Int (cyclomatic complexity threshold)
+  # Docs: https://detekt.dev/docs/rules/complexity#cyclomaticcomplexmethod
+  # ─────────────────────────────────────────────────────────────────────────────
+  CyclomaticComplexMethod:
+    active: true
+    ignoreAnnotated:
+      - "Composable"
+    ignoreNestingFunctions: false
+    ignoreSimpleWhenEntries: true
+    ignoreSingleWhenExpression: true
+    nestingFunctions:
+      - "also"
+      - "apply"
+      - "forEach"
+      - "isNotNull"
+      - "ifNull"
+      - "let"
+      - "run"
+      - "use"
+      - "with"
+    allowedComplexity: 15
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: LabeledExpression
+  # ELI5: Discourages labeled break/continue jumps (e.g., "break@loop") that create confusing spaghetti flow.
+  # Type: List<String> (ignored labels)
+  # Docs: https://detekt.dev/docs/rules/complexity#labeledexpression
+  # ─────────────────────────────────────────────────────────────────────────────
+  LabeledExpression:
+    active: false
+    ignoredLabels: []
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: LargeClass
+  # ELI5: Flags massive "god classes" that contain too many lines of code and should be broken down.
+  # Type: Int (max lines of code)
+  # Docs: https://detekt.dev/docs/rules/complexity#largeclass
+  # ─────────────────────────────────────────────────────────────────────────────
+  LargeClass:
+    active: true
+    allowedLines: 600
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: LongMethod
+  # ELI5: Flags functions that are too long, encouraging extraction of smaller single-purpose helpers.
+  # Type: Int (max lines of code)
+  # Docs: https://detekt.dev/docs/rules/complexity#longmethod
+  # ─────────────────────────────────────────────────────────────────────────────
+  LongMethod:
+    active: true
+    excludes: ["**/PlatformSignInHandler*"]
+    ignoreAnnotated:
+      - "Composable"
+    allowedLines: 60
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: LongParameterList
+  # ELI5: Flags functions or constructors taking too many parameters, which should be grouped into a parameter object.
+  # Type: Int (max parameter count) / Boolean (ignoreDefaultParameters, ignoreDataClasses)
+  # Docs: https://detekt.dev/docs/rules/complexity#longparameterlist
+  # ─────────────────────────────────────────────────────────────────────────────
+  LongParameterList:
+    active: true
+    allowedConstructorParameters: 10
+    allowedFunctionParameters: 10
+    ignoreAnnotated:
+      - "Composable"
+    ignoreAnnotatedParameter: []
+    ignoreDataClasses: true
+    ignoreDefaultParameters: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: MethodOverloading
+  # ELI5: Warns when a class has too many overloaded versions of the same function name.
+  # Type: Int (max overload count)
+  # Docs: https://detekt.dev/docs/rules/complexity#methodoverloading
+  # ─────────────────────────────────────────────────────────────────────────────
+  MethodOverloading:
+    active: false
+    allowedOverloads: 6
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NamedArguments
+  # ELI5: Requires callers to use named arguments when calling functions with many parameters to avoid ambiguity.
+  # Type: Int (threshold count) / Boolean
+  # Docs: https://detekt.dev/docs/rules/complexity#namedarguments
+  # ─────────────────────────────────────────────────────────────────────────────
+  NamedArguments:
+    active: false
+    ignoreArgumentsMatchingNames: false
+    allowedArguments: 3
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NestedBlockDepth
+  # ELI5: Stops deep indentation pyramids where loops and conditionals are nested inside other loops and conditionals.
+  # Type: Int (max nesting depth)
+  # Docs: https://detekt.dev/docs/rules/complexity#nestedblockdepth
+  # ─────────────────────────────────────────────────────────────────────────────
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 4
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: StringLiteralDuplication
+  # ELI5: Flags the same string literal repeated in multiple places; extract it to a constant instead.
+  # Type: Int (threshold repetitions) / List<String> (excludes)
+  # Docs: https://detekt.dev/docs/rules/complexity#stringliteralduplication
+  # ─────────────────────────────────────────────────────────────────────────────
+  StringLiteralDuplication:
+    active: false
+    excludes: ["**/test/**", "**/androidTest/**", "**/commonTest/**", "**/jvmTest/**", "**/androidUnitTest/**", "**/androidInstrumentedTest/**", "**/jsTest/**", "**/iosTest/**"]
+    allowedWithLengthLessThan: 5
+    ignoreAnnotation: true
+    ignoreStringsRegex: "$^"
+    allowedDuplications: 3
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: TooManyFunctions
+  # ELI5: Flags files or classes that declare an excessive number of functions, indicating bloated responsibilities.
+  # Type: Int (threshold count)
+  # Docs: https://detekt.dev/docs/rules/complexity#toomanyfunctions
+  # ─────────────────────────────────────────────────────────────────────────────
+  TooManyFunctions:
+    active: true
+    excludes: ["**/test/**", "**/androidTest/**", "**/commonTest/**", "**/jvmTest/**", "**/androidUnitTest/**", "**/androidInstrumentedTest/**", "**/jsTest/**", "**/iosTest/**"]
+    ignoreAnnotatedFunctions: []
+    ignoreDeprecated: false
+    ignoreOverridden: false
+    ignorePrivate: false
+    allowedFunctionsPerClass: 15
+    allowedFunctionsPerEnum: 15
+    allowedFunctionsPerFile: 15
+    allowedFunctionsPerInterface: 15
+    allowedFunctionsPerObject: 20
