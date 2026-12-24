@@ -9,12 +9,22 @@ dokka {
   dokkaPublications.html {
     outputDirectory.set(layout.buildDirectory.dir("dokka/html"))
   }
+  pluginsConfiguration.html {
+    homepageLink.set("https://gradle-build-viewer.fnc314.dev/")
+  }
   dokkaSourceSets.configureEach {
     includes.from(rootProject.layout.projectDirectory.file("docs/module.md"))
     sourceLink {
       localDirectory.set(rootProject.layout.projectDirectory.dir("src/main/kotlin"))
       remoteUrl.set(URI("https://github.com/fnc314/gradle-build-viewer/blob/main/src/main/kotlin"))
       remoteLineSuffix.set("#L")
+    }
+    externalDocumentationLinks.register("gradle") {
+      url.set(URI("https://docs.gradle.org/${gradle.gradleVersion}/javadoc/"))
+      packageListUrl.set(URI("https://docs.gradle.org/${gradle.gradleVersion}/javadoc/element-list"))
+    }
+    externalDocumentationLinks.register("kotlinx-serialization") {
+      url.set(URI("https://kotlinlang.org/api/kotlinx.serialization/"))
     }
   }
 }
