@@ -62,8 +62,12 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
         task.description =
           "Self-reports this project's Gradle properties, plugins, extensions, dependencies, and tasks as JSON."
         task.outputFile.set(target.layout.buildDirectory.file("reports/build-info/project-report.json"))
-        task.reportJson.set(target.provider { JSON.encodeToString(buildProjectReport(target)) })
       }
+
+    target.afterEvaluate {
+      val reportJson = JSON.encodeToString(buildProjectReport(target))
+      reportTask.configure { task -> task.reportJson.set(reportJson) }
+    }
 
     val reportElements =
       target.configurations.create(BUILD_REPORT_ELEMENTS_CONFIGURATION) { config ->
@@ -155,10 +159,24 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
     }
 
   private fun collectSafeProperties(project: Project, fullPath: String): Map<String, String> {
-    return project.properties
+    val selectedProperties =
+      buildMap<String, String> {
+        put("name", project.name)
+        put("group", project.group.toString())
+        put("version", project.version.toString())
+        put("path", fullPath)
+        project.description?.let { put("description", it) }
+        put("defaultTasks", project.defaultTasks.toString())
+        put("status", project.status.toString())
+        listOf("org.gradle.", "kotlin.", "android.").forEach { prefix ->
+          putAll(project.providers.gradlePropertiesPrefixedBy(prefix).get())
+        }
+      }
+
+    return selectedProperties
       .filterKeys { key -> isSafePropertyKey(key) }
       .mapNotNull { (k, v) ->
-        val text = if (k == "path") fullPath else v?.toString()?.take(MAX_PROPERTY_LENGTH) ?: return@mapNotNull null
+        val text = v.take(MAX_PROPERTY_LENGTH)
         if (text.contains('\n')) return@mapNotNull null
         k to text
       }.sortedBy { it.first.lowercase() }

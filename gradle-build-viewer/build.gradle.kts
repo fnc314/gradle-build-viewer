@@ -1,3 +1,5 @@
+import org.gradle.plugin.compatibility.compatibility
+
 plugins {
   alias(libs.plugins.buildviewer.kotlin.plugin)
   alias(libs.plugins.buildviewer.dokka)
@@ -36,6 +38,12 @@ gradlePlugin {
       description = "Captures composite includeBuild topology and optionally auto-applies project build reporting."
       tags.set(pluginTags)
       implementationClass = "dev.fnc314.gradle.plugins.buildviewer.settings.BuildViewerSettingsPlugin"
+      compatibility {
+        features {
+          configurationCache = true
+          isolatedProjects = true
+        }
+      }
     }
     create("build-viewer-project") {
       id = "dev.fnc314.gradle.plugins.build-viewer.project"
@@ -43,6 +51,12 @@ gradlePlugin {
       description = "Self-reports project Gradle properties, plugins, extensions, dependencies, and tasks as JSON."
       tags.set(pluginTags)
       implementationClass = "dev.fnc314.gradle.plugins.buildviewer.project.ProjectBuildReportPlugin"
+      compatibility {
+        features {
+          configurationCache = true
+          isolatedProjects = true
+        }
+      }
     }
     create("build-viewer-root") {
       id = "dev.fnc314.gradle.plugins.build-viewer.root"
@@ -50,6 +64,12 @@ gradlePlugin {
       description = "Collects project build reports across included builds and serves them over loopback HTTP."
       tags.set(pluginTags)
       implementationClass = "dev.fnc314.gradle.plugins.buildviewer.project.RootBuildReportPlugin"
+      compatibility {
+        features {
+          configurationCache = true
+          isolatedProjects = true
+        }
+      }
     }
   }
 }
