@@ -1,6 +1,6 @@
 [env]
   GBV_WORKSPACE_ROOT = "{{config_root}}"
-  GBV_PROJECT_VERSION = "1.2.0"
+  GBV_PROJECT_VERSION = "2.0.0"
   GBV_JAVA_VERSION = "27"
   JAVA_VERSION = "27"
 
