@@ -139,6 +139,13 @@ for sample_settings in "${SAMPLE_SETTINGS_FILES[@]}"; do
   fi
 done
 
+README_PLUGIN_PIN_COUNT="$(grep -Ec 'id\("dev\.fnc314\.gradle\.plugins\.build-viewer\.[^"]+"\) version "[0-9]+\.[0-9]+\.[0-9]+"' "$README_FILE" || true)"
+README_COORDINATE_COUNT="$(grep -Ec 'dev\.fnc314\.gradle\.plugins:gradle-build-viewer:[0-9]+\.[0-9]+\.[0-9]+' "$README_FILE" || true)"
+if [[ "$README_PLUGIN_PIN_COUNT" -ne 3 || "$README_COORDINATE_COUNT" -ne 1 ]]; then
+  print -r -- "❌ Error: README must contain three plugin examples and one artifact coordinate." >&2
+  exit 1
+fi
+
 perl -pi -e "s/^[[:space:]]*project[[:space:]]*=[[:space:]]*\"[^\"]+\"/  project = \"$VERSION\"/" "$TOML_FILE"
 perl -pi -e "s/^[[:space:]]*version[[:space:]]*=[[:space:]]*.*/version=$VERSION/" "$PROPERTIES_FILE"
 perl -pi -e "s/^[[:space:]]*GBV_PROJECT_VERSION[[:space:]]*=[[:space:]]*\"[^\"]+\"/  GBV_PROJECT_VERSION = \"$VERSION\"/" "$MISE_FILE"
@@ -152,7 +159,7 @@ for sample_settings in "${SAMPLE_SETTINGS_FILES[@]}"; do
   fi
 done
 
-README_PLUGIN_VERSIONS="$(sed -n -E 's/.*build-viewer\.[^"]+" version "([0-9]+\.[0-9]+\.[0-9]+)".*/\1/p' "$README_FILE" | sort -u)"
+README_PLUGIN_VERSIONS="$(sed -n -E 's/.*version "([0-9]+\.[0-9]+\.[0-9]+)".*/\1/p' "$README_FILE" | sort -u)"
 README_COORDINATE_VERSION="$(sed -n -E 's/.*gradle-build-viewer:([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' "$README_FILE" | head -n 1)"
 if [[ "$README_PLUGIN_VERSIONS" != "$VERSION" || "$README_COORDINATE_VERSION" != "$VERSION" ]]; then
   print -r -- "❌ Error: README plugin examples and coordinates do not match '$VERSION'." >&2
