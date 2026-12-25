@@ -15,8 +15,8 @@ dokka {
   dokkaSourceSets.configureEach {
     includes.from(rootProject.layout.projectDirectory.file("docs/module.md"))
     sourceLink {
-      localDirectory.set(rootProject.layout.projectDirectory.dir("src/main/kotlin"))
-      remoteUrl.set(URI("https://github.com/fnc314/gradle-build-viewer/blob/main/src/main/kotlin"))
+      localDirectory.set(project.layout.projectDirectory.dir("src/main/kotlin"))
+      remoteUrl.set(URI("https://github.com/fnc314/gradle-build-viewer/blob/main/gradle-build-viewer/src/main/kotlin"))
       remoteLineSuffix.set("#L")
     }
     externalDocumentationLinks.register("gradle") {

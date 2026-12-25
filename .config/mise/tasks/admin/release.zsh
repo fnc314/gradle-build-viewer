@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-#MISE description="Bump version in gradle/libs.versions.toml, gradle.properties, and mise.toml, create git tag (version/X.Y.Z), and push by default"
+#MISE description="Bump project/plugin versions in shared metadata, samples, and README; create git tag (version/X.Y.Z), and push by default"
 #MISE alias="release"
 #USAGE arg "[version]" help="Semantic version (e.g. 1.0.0) or bump level (patch, minor, major)"
 #USAGE flag "--patch" help="Bump patch version (X.Y.(Z+1))"
@@ -14,6 +14,10 @@ cd "${MISE_PROJECT_ROOT}" || exit
 TOML_FILE="gradle/libs.versions.toml"
 PROPERTIES_FILE="gradle.properties"
 MISE_FILE="mise.toml"
+README_FILE="README.md"
+PLUGIN_BUILD_FILE="gradle-build-viewer/build.gradle.kts"
+BUILD_LOGIC_SETTINGS_FILE="build-logic/settings.gradle.kts"
+SAMPLE_SETTINGS_FILES=(samples/**/settings.gradle.kts(N))
 VERSION=""
 BUMP_KIND=""
 NO_PUSH=false
@@ -63,6 +67,10 @@ done
 CURRENT_VERSION="$(sed -n -E 's/^[[:space:]]*project[[:space:]]*=[[:space:]]*"([^"]+)"/\1/p' "$TOML_FILE" | head -n 1)"
 LATEST_GIT_TAG="$(git tag --no-column -l "version/*" | sort -V | tail -n 1)"
 LATEST_GIT_TAG="${LATEST_GIT_TAG#version/}"
+if [[ -n "$LATEST_GIT_TAG" && -n "$CURRENT_VERSION" && "$LATEST_GIT_TAG" != "$CURRENT_VERSION" ]]; then
+  print -r -- "❌ Error: Project version '$CURRENT_VERSION' does not match latest release tag 'version/$LATEST_GIT_TAG'." >&2
+  exit 1
+fi
 BASE_VERSION="${CURRENT_VERSION:-$LATEST_GIT_TAG}"
 
 NEXT_PATCH=""
@@ -107,18 +115,56 @@ if [[ "$(git tag --list "$TAG_NAME")" == "$TAG_NAME" ]]; then
   exit 1
 fi
 
-UNCOMMITTED="$(git status --porcelain | awk -v t="$TOML_FILE" -v p="$PROPERTIES_FILE" -v m="$MISE_FILE" 'substr($0, 4) != t && substr($0, 4) != p && substr($0, 4) != m')"
+UNCOMMITTED="$(git status --porcelain --untracked-files=all | awk -v t="$TOML_FILE" -v p="$PROPERTIES_FILE" -v m="$MISE_FILE" -v r="$README_FILE" 'substr($0, 4) != t && substr($0, 4) != p && substr($0, 4) != m && substr($0, 4) != r && substr($0, 4) !~ /^samples\/.+\/settings\.gradle\.kts$/')"
 if [[ -n "$UNCOMMITTED" ]]; then
   print -r -- "⚠️ Working tree has uncommitted changes outside release version files:" >&2
   git status -s >&2
   exit 1
 fi
 
+if (( ${#SAMPLE_SETTINGS_FILES[@]} == 0 )); then
+  print -r -- "❌ Error: No sample settings files found to update." >&2
+  exit 1
+fi
+
+if ! grep -Fq 'version = libs.versions.project.get()' "$PLUGIN_BUILD_FILE" || ! grep -Fq 'from(files("../gradle/libs.versions.toml"))' "$BUILD_LOGIC_SETTINGS_FILE"; then
+  print -r -- "❌ Error: Plugin and build-logic versions must use the shared Gradle version catalog." >&2
+  exit 1
+fi
+
+for sample_settings in "${SAMPLE_SETTINGS_FILES[@]}"; do
+  if ! grep -Eq 'requested\.id\.id\.startsWith\("dev\.fnc314\.gradle\.plugins\.build-viewer\."\)' "$sample_settings" || ! grep -Eq 'useVersion\("[0-9]+\.[0-9]+\.[0-9]+"\)' "$sample_settings"; then
+    print -r -- "❌ Error: '$sample_settings' must pin Build Viewer plugins with pluginManagement resolutionStrategy." >&2
+    exit 1
+  fi
+done
+
 perl -pi -e "s/^[[:space:]]*project[[:space:]]*=[[:space:]]*\"[^\"]+\"/  project = \"$VERSION\"/" "$TOML_FILE"
 perl -pi -e "s/^[[:space:]]*version[[:space:]]*=[[:space:]]*.*/version=$VERSION/" "$PROPERTIES_FILE"
 perl -pi -e "s/^[[:space:]]*GBV_PROJECT_VERSION[[:space:]]*=[[:space:]]*\"[^\"]+\"/  GBV_PROJECT_VERSION = \"$VERSION\"/" "$MISE_FILE"
+GBV_RELEASE_VERSION="$VERSION" perl -pi -e 's/(id\("dev\.fnc314\.gradle\.plugins\.build-viewer\.[^"]+"\) version ")[0-9]+\.[0-9]+\.[0-9]+/${1}$ENV{GBV_RELEASE_VERSION}/g; s/(dev\.fnc314\.gradle\.plugins:gradle-build-viewer:)[0-9]+\.[0-9]+\.[0-9]+/${1}$ENV{GBV_RELEASE_VERSION}/g' "$README_FILE"
+for sample_settings in "${SAMPLE_SETTINGS_FILES[@]}"; do
+  GBV_RELEASE_VERSION="$VERSION" perl -pi -e 's/(useVersion\(")[^"]+("\))/${1}$ENV{GBV_RELEASE_VERSION}${2}/g' "$sample_settings"
+  SAMPLE_VERSION="$(sed -n -E 's/.*useVersion\("([0-9]+\.[0-9]+\.[0-9]+)"\).*/\1/p' "$sample_settings" | sort -u)"
+  if [[ "$SAMPLE_VERSION" != "$VERSION" ]]; then
+    print -r -- "❌ Error: Sample plugin version in '$sample_settings' did not update to '$VERSION'." >&2
+    exit 1
+  fi
+done
 
-git add "$TOML_FILE" "$PROPERTIES_FILE" "$MISE_FILE"
+README_PLUGIN_VERSIONS="$(sed -n -E 's/.*build-viewer\.[^"]+" version "([0-9]+\.[0-9]+\.[0-9]+)".*/\1/p' "$README_FILE" | sort -u)"
+README_COORDINATE_VERSION="$(sed -n -E 's/.*gradle-build-viewer:([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' "$README_FILE" | head -n 1)"
+if [[ "$README_PLUGIN_VERSIONS" != "$VERSION" || "$README_COORDINATE_VERSION" != "$VERSION" ]]; then
+  print -r -- "❌ Error: README plugin examples and coordinates do not match '$VERSION'." >&2
+  exit 1
+fi
+
+if [[ "$(sed -n -E 's/^[[:space:]]*project[[:space:]]*=[[:space:]]*"([^"]+)"/\1/p' "$TOML_FILE" | head -n 1)" != "$VERSION" || "$(sed -n -E 's/^version=(.*)/\1/p' "$PROPERTIES_FILE" | head -n 1)" != "$VERSION" || "$(sed -n -E 's/^[[:space:]]*GBV_PROJECT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)"/\1/p' "$MISE_FILE" | head -n 1)" != "$VERSION" ]]; then
+  print -r -- "❌ Error: Shared project version metadata does not match '$VERSION'." >&2
+  exit 1
+fi
+
+git add "$TOML_FILE" "$PROPERTIES_FILE" "$MISE_FILE" "$README_FILE" "${SAMPLE_SETTINGS_FILES[@]}"
 git commit -m "chore(release): bump version to $VERSION"
 
 BRANCH="$(git branch --show-current)"

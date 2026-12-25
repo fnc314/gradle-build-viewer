@@ -14,4 +14,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "gradle-build-viewer"
+rootProject.name = "gradle-build-viewer-workspace"
+
+include(":gradle-build-viewer")

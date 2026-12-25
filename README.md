@@ -7,7 +7,7 @@
 
 Gradle plugins for **self-reporting**, **aggregating**, and **serving** composite Gradle build metadata (included builds, projects, plugins, extensions, dependencies, tasks, and safe properties) as structured JSON.
 
-- **Coordinates**: `dev.fnc314.gradle.plugins:gradle-build-viewer:1.0.0`
+- **Coordinates**: `dev.fnc314.gradle.plugins:gradle-build-viewer:1.1.1`
 - **Documentation & Dokka API Reference**: https://fnc314.github.io/gradle-build-viewer/
 
 ## Plugins
@@ -24,7 +24,7 @@ Gradle plugins for **self-reporting**, **aggregating**, and **serving** composit
 
 ```kotlin
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.settings") version "1.0.0"
+  id("dev.fnc314.gradle.plugins.build-viewer.settings") version "1.1.1"
 }
 
 // Optional: auto-apply the project plugin to all projects (defaults to false for Isolated Projects compatibility)
@@ -38,7 +38,7 @@ buildViewer {
 ```kotlin
 // Root build.gradle.kts
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.root") version "1.0.0"
+  id("dev.fnc314.gradle.plugins.build-viewer.root") version "1.1.1"
 }
 
 dependencies {
@@ -49,7 +49,7 @@ dependencies {
 ```kotlin
 // Each participating project's build.gradle.kts
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.project") version "1.0.0"
+  id("dev.fnc314.gradle.plugins.build-viewer.project") version "1.1.1"
 }
 ```
 
@@ -66,6 +66,16 @@ plugins {
 ./gradlew :serveBuildReport -PbuildReportPort=8787
 ```
 
+## Sample Builds
+
+The standalone builds in `samples/` are configured to resolve the plugins from the Gradle Plugin Portal, pinned to the same version as the current `version/*` release tag. The matching plugin artifacts must be published to the Portal before these samples can run:
+
+- `samples/basic` shows explicit application of the project and root plugins.
+- `samples/composite-build` shows settings-plugin auto-application across projects and an included build.
+
+Once the matching release is published, run a sample from the repository root with `./gradlew -p samples/basic collectBuildReports` or
+`./gradlew -p samples/composite-build collectBuildReports`.
+
 ## Development
 
 This repository uses [`mise`](https://mise.jdx.dev/) to manage JDK 27, Gradle 9.9.4, `arbitre`, `ktlint`, and task workflows:
@@ -73,7 +83,7 @@ This repository uses [`mise`](https://mise.jdx.dev/) to manage JDK 27, Gradle 9.
 ```bash
 mise run check     # Runs ./gradlew check validatePlugins detekt, Konsist, and Arbitre
 mise run docs      # Generates Dokka HTML API docs into docs/api/
-mise run release   # Bumps version, commits, creates annotated tag version/X.Y.Z, and pushes
+mise run release   # Updates project/plugin pins, commits, creates annotated tag version/X.Y.Z, and pushes
 ```
 
 ## License
