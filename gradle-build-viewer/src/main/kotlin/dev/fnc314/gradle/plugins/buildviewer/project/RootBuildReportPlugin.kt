@@ -1,9 +1,12 @@
 package dev.fnc314.gradle.plugins.buildviewer.project
 
 import com.sun.net.httpserver.HttpServer
+import dev.fnc314.gradle.plugins.buildviewer.client.BuildReportClient
+import dev.fnc314.gradle.plugins.buildviewer.model.BuildReportIndex
 import dev.fnc314.gradle.plugins.buildviewer.model.IncludedBuildInfo
 import dev.fnc314.gradle.plugins.buildviewer.model.ProjectBuildReport
 import dev.fnc314.gradle.plugins.buildviewer.model.WorkspaceBuildReport
+import dev.fnc314.gradle.plugins.buildviewer.ui.BuildViewerApp
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.gradle.api.DefaultTask
@@ -75,6 +78,27 @@ public class RootBuildReportPlugin : Plugin<Project> {
       task.dependsOn(collectTask)
       task.reportFile.set(collectTask.flatMap { it.outputFile })
       task.port.set(portProp)
+    }
+
+    val projectFilterProp =
+      target.providers
+        .gradleProperty("buildReportProject")
+        .orElse("")
+
+    val summaryOnlyProp =
+      target.providers
+        .gradleProperty("buildReportSummary")
+        .map { it.equals("true", ignoreCase = true) }
+        .orElse(false)
+
+    target.tasks.register("viewBuildReport", ViewBuildReportTask::class.java) { task ->
+      task.group = "reporting"
+      task.description = "Launches the interactive terminal UI (or prints a summary) for workspace-report.json."
+      task.dependsOn(collectTask)
+      task.reportFile.set(collectTask.flatMap { it.outputFile })
+      task.rootScope.set(rootFilterProp)
+      task.projectFilter.set(projectFilterProp)
+      task.summaryOnly.set(summaryOnlyProp)
     }
   }
 
@@ -207,6 +231,58 @@ public abstract class ServeBuildReportTask : DefaultTask() {
       Thread.currentThread().interrupt()
     } finally {
       server.stop(0)
+    }
+  }
+}
+
+/**
+ * Gradle task that launches the interactive terminal UI (or prints a non-interactive summary)
+ * for the collected `workspace-report.json`.
+ */
+@DisableCachingByDefault(because = "Interactive terminal viewer task")
+public abstract class ViewBuildReportTask : DefaultTask() {
+  /**
+   * Aggregated `workspace-report.json` file to inspect.
+   */
+  @get:InputFile
+  @get:PathSensitive(PathSensitivity.NONE)
+  public abstract val reportFile: RegularFileProperty
+
+  /**
+   * Optional workspace-relative root directory to scope visible projects (`-PbuildReportRoot=...`).
+   */
+  @get:Input
+  public abstract val rootScope: Property<String>
+
+  /**
+   * Optional initial project filter query (`-PbuildReportProject=...`).
+   */
+  @get:Input
+  public abstract val projectFilter: Property<String>
+
+  /**
+   * When `true` (`-PbuildReportSummary=true`), prints a concise non-interactive summary and exits.
+   */
+  @get:Input
+  public abstract val summaryOnly: Property<Boolean>
+
+  /**
+   * Loads [reportFile] and launches [BuildViewerApp] in summary or interactive mode.
+   */
+  @TaskAction
+  public fun view() {
+    val file = reportFile.get().asFile
+    val scope = rootScope.get()
+    val client = BuildReportClient()
+    val loader: () -> BuildReportIndex = {
+      BuildReportIndex(client.loadFromFile(file), rootScope = scope)
+    }
+    val index = loader()
+    val app = BuildViewerApp(reloader = loader)
+    if (summaryOnly.get()) {
+      app.printSummary(index)
+    } else {
+      app.runInteractive(initialIndex = index, initialFilter = projectFilter.get())
     }
   }
 }

@@ -14,6 +14,7 @@ For source navigation, development workflows, and agent/contributor instructions
 | `dev.fnc314.gradle.plugins.build-viewer.project` | `reportProjectBuildInfo` on each project where applied. | Writes that project's `build/reports/build-info/project-report.json` and publishes it as a `buildReportElements` outgoing artifact. |
 | `dev.fnc314.gradle.plugins.build-viewer.root` | `collectBuildReports` on the root project. | Resolves reports explicitly declared on the root `buildReport` configuration and writes `build/reports/build-info/workspace-report.json`. `-PbuildReportRoot=<prefix>` filters by workspace-relative project directory. |
 | `dev.fnc314.gradle.plugins.build-viewer.root` | `serveBuildReport` on the root project. | Depends on collection and serves JSON at `http://127.0.0.1:8787/api/build-report.json`; `GET /health` returns `ok`. Set `-PbuildReportPort=<port>` to change the port (`0` selects an ephemeral port). The service binds to loopback only. |
+| `dev.fnc314.gradle.plugins.build-viewer.root` | `viewBuildReport` on the root project. | Depends on collection and launches the interactive Vim-like terminal UI (or prints a concise summary with `-PbuildReportSummary=true`). Supports `-PbuildReportRoot=<prefix>` and `-PbuildReportProject=<query>`. |
 
 Apply the settings and root plugins in the corresponding build files, apply the project plugin to projects to report, then add each desired artifact to `dependencies { buildReport(...) }` in the root build. Settings-plugin auto-application does not populate this configuration. See `samples/basic/` and `samples/composite-build/` in the repository for complete examples.
 
@@ -33,4 +34,16 @@ Gradle `Settings` plugin capturing composite `includeBuild(...)` topology and op
 
 # Package dev.fnc314.gradle.plugins.buildviewer.project
 
-Gradle `Project` and Root plugins for emitting `project-report.json`, aggregating `workspace-report.json`, and serving reports over loopback HTTP.
+Gradle `Project` and Root plugins for emitting `project-report.json`, aggregating `workspace-report.json`, serving reports over loopback HTTP, and launching the interactive terminal viewer.
+
+# Package dev.fnc314.gradle.plugins.buildviewer.client
+
+HTTP and file client for loading `workspace-report.json` payloads.
+
+# Package dev.fnc314.gradle.plugins.buildviewer.ui
+
+Interactive Mordant split-pane terminal UI (`BuildViewerApp`, `InspectorTab`) for exploring builds, dependencies, plugins, extensions, tasks, and graphs.
+
+# Package dev.fnc314.gradle.plugins.buildviewer.cli
+
+Standalone Clikt CLI (`GradleBuildViewerCommand`) for launching the terminal viewer against a local file or loopback HTTP endpoint.

@@ -3,6 +3,8 @@
   jdk = "27"
   kotlin = "2.5.0"
   kotlinx-serialization = "1.10.0"
+  clikt = "5.2.1"
+  mordant = "3.1.1"
   gradle-plugin-publish = "2.2.1"
   dokka = "2.3.1"
   detekt = "2.0.0-alpha.8"
@@ -13,6 +15,9 @@
   kotlin-serialization-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-serialization", version.ref = "kotlin" }
   kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
   kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+  clikt = { group = "com.github.ajalt.clikt", name = "clikt", version.ref = "clikt" }
+  mordant = { group = "com.github.ajalt.mordant", name = "mordant", version.ref = "mordant" }
+  mordant-jna = { group = "com.github.ajalt.mordant", name = "mordant-jvm-jna", version.ref = "mordant" }
   gradle-plugin-publish = { group = "com.gradle.plugin-publish", name = "com.gradle.plugin-publish.gradle.plugin", version.ref = "gradle-plugin-publish" }
   dokka-gradle-plugin = { group = "org.jetbrains.dokka", name = "dokka-gradle-plugin", version.ref = "dokka" }
   detekt-gradle-plugin = { group = "dev.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }

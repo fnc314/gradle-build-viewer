@@ -99,6 +99,23 @@ internal class BuildViewerFunctionalTest {
     assertTrue(secondRun.output.contains("Reusing configuration cache"), secondRun.output)
   }
 
+  @Test
+  fun viewBuildReportPrintsSummaryInNonInteractiveMode() {
+    val projectDir = java.nio.file.Files.createTempDirectory("gbv-view-summary-test").toFile()
+    writeIsolatedProjectFixture(projectDir)
+
+    val result =
+      GradleRunner.create()
+        .withProjectDir(projectDir)
+        .withPluginClasspath()
+        .withArguments(":viewBuildReport", "-PbuildReportSummary=true", "--stacktrace")
+        .build()
+
+    assertEquals(TaskOutcome.SUCCESS, result.task(":viewBuildReport")?.outcome)
+    assertTrue(result.output.contains("Gradle Workspace: isolated-workspace"), result.output)
+    assertTrue(result.output.contains("Projects: 1"), result.output)
+  }
+
   private fun writeIsolatedProjectFixture(projectDir: File) {
     File(projectDir, "settings.gradle.kts").writeText(
       """

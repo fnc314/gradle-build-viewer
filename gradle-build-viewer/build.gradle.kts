@@ -13,9 +13,17 @@ version = libs.versions.project.get()
 dependencies {
   gradleApi()
   api(libs.kotlinx.serialization.json)
+  implementation(libs.clikt)
+  implementation(libs.mordant)
+  implementation(libs.mordant.jna)
   testImplementation(libs.kotlin.test)
   testImplementation(libs.konsist)
   testImplementation(gradleTestKit())
+}
+
+// Exclude FFM provider which fails at runtime on getStdinTermios()
+configurations.all {
+  exclude(group = "com.github.ajalt.mordant", module = "mordant-jvm-ffm-jvm")
 }
 
 gradlePlugin {
@@ -61,7 +69,7 @@ gradlePlugin {
     create("build-viewer-root") {
       id = "dev.fnc314.gradle.plugins.build-viewer.root"
       displayName = "Build Viewer Root Plugin"
-      description = "Collects project build reports across included builds and serves them over loopback HTTP."
+      description = "Collects project build reports across included builds, serves them over loopback HTTP, and launches the interactive terminal viewer."
       tags.set(pluginTags)
       implementationClass = "dev.fnc314.gradle.plugins.buildviewer.project.RootBuildReportPlugin"
       compatibility {

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .bar { fill: #1e293b; }
+      .txt { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; white-space: pre; }
+      .white { fill: #e2e8f0; }
+      .gray { fill: #64748b; }
+      .blue { fill: #38bdf8; }
+      .cyan { fill: #22d3ee; }
+      .green { fill: #4ade80; }
+      .magenta { fill: #e879f9; }
+      .yellow { fill: #facc15; }
+      .bold { font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="960" height="500" rx="12" class="bg"/>
+  <rect width="960" height="32" rx="12" class="bar"/>
+  <rect y="20" width="960" height="12" class="bar"/>
+  <circle cx="20" cy="16" r="6" fill="#ef4444"/>
+  <circle cx="40" cy="16" r="6" fill="#f59e0b"/>
+  <circle cx="60" cy="16" r="6" fill="#22c55e"/>
+  <text x="480" y="21" text-anchor="middle" class="txt gray">./gradlew :viewBuildReport --console=plain</text>
+
+  <!-- Header Panel -->
+  <text x="16" y="58" class="txt blue">╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮</text>
+  <text x="16" y="76" class="txt blue">│ <tspan class="bold blue">Gradle Build Viewer — composite-workspace</tspan><tspan class="gray"> (3 builds · 6/6 projects)</tspan>                                              │</text>
+  <text x="16" y="94" class="txt blue">│ <tspan class="bold cyan">[1:Overview]</tspan>  <tspan class="gray">2:Deps  3:Plugins  4:Extensions  5:Tasks  6:Graph</tspan>                                                   │</text>
+  <text x="16" y="112" class="txt blue">╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
+
+  <!-- Split Pane Table -->
+  <text x="16" y="136" class="txt gray">╭────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────╮</text>
+  <text x="16" y="154" class="txt gray">│ <tspan class="bold cyan">Explorer (3/6)</tspan>                         │ <tspan class="bold magenta">:frontend:apps:android — 1:Overview</tspan>                                     │</text>
+  <text x="16" y="172" class="txt gray">├────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────┤</text>
+  <text x="16" y="190" class="txt gray">│ <tspan class="white">  ▾ frontend (3)</tspan>                       │ <tspan class="bold white">Group: </tspan><tspan class="white">dev.fnc314.sample.apps</tspan>   <tspan class="bold white">Version: </tspan><tspan class="white">2.0.0</tspan>                          │</text>
+  <text x="16" y="208" class="txt gray">│ <tspan class="white">    ▾ apps (1)</tspan>                         │ <tspan class="bold white">Path: </tspan><tspan class="white">:frontend:apps:android</tspan>    <tspan class="bold white">Local: </tspan><tspan class="white">:apps:android</tspan>                    │</text>
+  <text x="16" y="226" class="txt gray">│ <tspan class="bold green">▶     • android</tspan>                        │ <tspan class="bold white">Build: </tspan><tspan class="white">frontend (frontend)</tspan>      <tspan class="bold white">Dir: </tspan><tspan class="white">frontend/apps/android</tspan>              │</text>
+  <text x="16" y="244" class="txt gray">│ <tspan class="white">    ▸ core (2)</tspan>                         │ <tspan class="bold white">Counts: </tspan><tspan class="white">5 plugins · 4 ext · 8 deps · 42 tasks</tspan>                           │</text>
+  <text x="16" y="262" class="txt gray">│ <tspan class="white">  ▸ backend (2)</tspan>                        │                                                                         │</text>
+  <text x="16" y="280" class="txt gray">│ <tspan class="white">  ▸ shared (1)</tspan>                         │ <tspan class="cyan">kotlin.code.style</tspan><tspan class="white"> = official</tspan>                                            │</text>
+  <text x="16" y="298" class="txt gray">│                                        │ <tspan class="cyan">org.gradle.caching</tspan><tspan class="white"> = true</tspan>                                               │</text>
+  <text x="16" y="316" class="txt gray">│                                        │ <tspan class="cyan">org.gradle.configuration-cache</tspan><tspan class="white"> = true</tspan>                                   │</text>
+  <text x="16" y="334" class="txt gray">│                                        │ <tspan class="cyan">org.gradle.parallel</tspan><tspan class="white"> = true</tspan>                                              │</text>
+  <text x="16" y="352" class="txt gray">│                                        │                                                                         │</text>
+  <text x="16" y="370" class="txt gray">│                                        │                                                                         │</text>
+  <text x="16" y="388" class="txt gray">│                                        │                                                                         │</text>
+  <text x="16" y="406" class="txt gray">│                                        │                                                                         │</text>
+  <text x="16" y="424" class="txt gray">│                                        │                                                                         │</text>
+  <text x="16" y="442" class="txt gray">╰────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────╯</text>
+
+  <!-- Footer -->
+  <text x="16" y="472" class="txt gray"> ↑/↓ j/k: move   →/l: expand   ←/h: collapse   1-6/Tab: tabs   /: filter   r: reload   q/Esc: quit</text>
+</svg>

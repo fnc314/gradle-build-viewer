@@ -76,7 +76,7 @@
     <header>
       <h1>gradle-build-viewer</h1>
       <p class="subtitle">
-        Gradle plugins for self-reporting, aggregating, and serving composite Gradle build metadata as JSON.
+        Gradle plugins and interactive terminal UI for self-reporting, aggregating, serving, and exploring composite Gradle build metadata.
       </p>
       <div class="actions">
         <a class="btn primary" href="./api/index.html">Dokka API Reference</a>
@@ -87,7 +87,7 @@
 
     <section>
       <h2>Coordinates &amp; Plugins</h2>
-      <p>Published as <code>dev.fnc314.gradle.plugins:gradle-build-viewer:1.0.0</code>.</p>
+      <p>Published as <code>dev.fnc314.gradle.plugins:gradle-build-viewer:2.0.0</code>.</p>
       <table>
         <thead>
           <tr><th>Plugin ID</th><th>Target</th><th>Role</th></tr>
@@ -106,17 +106,24 @@
           <tr>
             <td><code>dev.fnc314.gradle.plugins.build-viewer.root</code></td>
             <td>Root <code>Project</code></td>
-            <td>Aggregates <code>workspace-report.json</code> via <code>:collectBuildReports</code> and serves it on <code>127.0.0.1</code> via <code>:serveBuildReport</code>.</td>
+            <td>Aggregates <code>workspace-report.json</code> via <code>:collectBuildReports</code>, serves it on <code>127.0.0.1</code> via <code>:serveBuildReport</code>, and launches the interactive TUI via <code>:viewBuildReport</code>.</td>
           </tr>
         </tbody>
       </table>
     </section>
 
     <section>
+      <h2>Interactive Terminal UI</h2>
+      <p>Run <code>./gradlew :viewBuildReport --console=plain</code> to explore builds, outgoing/incoming dependencies, plugins, extensions, tasks, and dependency graphs with Vim-style navigation.</p>
+      <p><img src="./assets/tui-overview.svg" alt="Gradle Build Viewer Terminal UI — Overview Tab" style="width: 100%; border-radius: 8px; border: 1px solid var(--border);" /></p>
+      <p><img src="./assets/tui-dependencies.svg" alt="Gradle Build Viewer Terminal UI — Dependencies Tab" style="width: 100%; border-radius: 8px; border: 1px solid var(--border);" /></p>
+    </section>
+
+    <section>
       <h2>Quick Start</h2>
       <pre><code>// settings.gradle.kts
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.settings") version "1.0.0"
+  id("dev.fnc314.gradle.plugins.build-viewer.settings") version "2.0.0"
 }
 
 // build.gradle.kts (root)

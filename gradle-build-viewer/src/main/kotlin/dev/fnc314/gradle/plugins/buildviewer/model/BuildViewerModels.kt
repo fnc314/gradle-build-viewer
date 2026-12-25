@@ -62,7 +62,18 @@ public data class ProjectBuildReport(
   public val dependencies: List<ReportedDependency> = emptyList(),
   public val tasks: List<ReportedTask> = emptyList(),
   public val properties: Map<String, String> = emptyMap(),
-)
+) {
+  /**
+   * Canonical composite Gradle path combining [buildName] and [path] (e.g. `:frontend:apps:android`).
+   */
+  public val qualifiedId: String
+    get() =
+      when {
+        path == ":$buildName" || path.startsWith(":$buildName:") -> path
+        path == ":" -> ":$buildName"
+        else -> ":$buildName$path"
+      }
+}
 
 /**
  * A configured Gradle extension on a project.
