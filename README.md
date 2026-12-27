@@ -7,7 +7,7 @@
 
 Gradle plugins and interactive terminal UI for **self-reporting**, **aggregating**, **serving**, and **exploring** composite Gradle build metadata (included builds, projects, plugins, extensions, dependencies, tasks, and safe properties) as structured JSON.
 
-- **Coordinates**: `dev.fnc314.gradle.plugins:gradle-build-viewer:2.0.0`
+- **Coordinates**: `dev.fnc314.gradle.plugins:gradle-build-viewer:3.0.0`
 - **Documentation & Dokka API Reference**: https://gradle-build-viewer.fnc314.dev/
 
 ## Plugins
@@ -30,7 +30,7 @@ Gradle plugins and interactive terminal UI for **self-reporting**, **aggregating
 
 ```kotlin
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.settings") version "2.0.0"
+  id("dev.fnc314.gradle.plugins.build-viewer.settings") version "3.0.0"
 }
 
 // Optional: auto-apply the project plugin to all projects (defaults to false for Isolated Projects compatibility)
@@ -44,7 +44,7 @@ buildViewer {
 ```kotlin
 // Root build.gradle.kts
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.root") version "2.0.0"
+  id("dev.fnc314.gradle.plugins.build-viewer.root") version "3.0.0"
 }
 
 dependencies {
@@ -55,7 +55,7 @@ dependencies {
 ```kotlin
 // Each participating project's build.gradle.kts
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.project") version "2.0.0"
+  id("dev.fnc314.gradle.plugins.build-viewer.project") version "3.0.0"
 }
 ```
 
