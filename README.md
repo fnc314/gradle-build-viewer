@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/fnc314/gradle-build-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/fnc314/gradle-build-viewer/actions/workflows/ci.yml)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/dev.fnc314.gradle.plugins.build-viewer.settings?label=Gradle%20Plugin%20Portal)](https://plugins.gradle.org/plugin/dev.fnc314.gradle.plugins.build-viewer.settings)
-[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://fnc314.github.io/gradle-build-viewer/)
+[![Docs](https://img.shields.io/badge/docs-gradle--build--viewer.fnc314.dev-blue)](https://gradle-build-viewer.fnc314.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
 
 Gradle plugins and interactive terminal UI for **self-reporting**, **aggregating**, **serving**, and **exploring** composite Gradle build metadata (included builds, projects, plugins, extensions, dependencies, tasks, and safe properties) as structured JSON.

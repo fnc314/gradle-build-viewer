@@ -6,6 +6,8 @@
 #USAGE flag "--minor" help="Bump minor version (X.(Y+1).0)"
 #USAGE flag "--major" help="Bump major version ((X+1).0.0)"
 #USAGE flag "-n --no-push" help="Skip push, creating commit and tag locally only"
+#USAGE flag "--suppress-auto-push" help="Alias to skip push, creating commit and tag locally only"
+#USAGE flag "--commit-only" help="Alias to skip push, creating commit and tag locally only"
 
 set -euo pipefail
 
@@ -33,8 +35,11 @@ set_bump_kind() {
 
 for arg in "$@"; do
   case "$arg" in
-    -n|--no-push)
+    -n|--no-push|--suppress-auto-push|--commit-only)
       NO_PUSH=true
+      ;;
+    -p|--push)
+      # Retained for backwards compatibility; push is now the default
       ;;
     --patch)
       set_bump_kind "patch"
