@@ -2,7 +2,7 @@ pluginManagement {
   resolutionStrategy {
     eachPlugin {
       if (requested.id.id.startsWith("dev.fnc314.gradle.plugins.build-viewer.")) {
-        useVersion("3.1.0")
+        useVersion("3.1.1")
       }
     }
   }

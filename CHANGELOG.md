@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/3.1.1 (2026-12-27)
+
+- chore(ci): update GitHub Actions workflow dependencies
+
 ## version/3.1.0 (2026-12-27)
 
 - docs: add missing 3.0.0 changelog section
