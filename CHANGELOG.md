@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/3.0.0 (2026-12-26)
+
+- chore: align root project name, docs badge, and mise release task flags
+
 ## version/2.0.0 (2026-12-25)
 
 - feat: migrate interactive terminal viewer into gradle-build-viewer for 2.0.0
