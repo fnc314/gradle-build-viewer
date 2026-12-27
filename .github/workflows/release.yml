@@ -41,7 +41,7 @@ jobs:
         run: ./gradlew check validatePlugins detekt :gradle-build-viewer:cliExecutableJar
 
       - name: Upload CLI executable JAR
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cli-jar
           path: gradle-build-viewer/build/libs/gradle-build-viewer-*-cli.jar
@@ -115,7 +115,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Download CLI executable JAR
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: cli-jar
           path: dist
