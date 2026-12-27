@@ -1,0 +1,425 @@
+public final class dev/fnc314/gradle/plugins/buildviewer/cli/GradleBuildViewerCommand : com/github/ajalt/clikt/core/CliktCommand {
+	public fun <init> ()V
+	public fun run ()V
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/cli/MainKt {
+	public static final fun main ([Ljava/lang/String;)V
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/client/BuildReportClient {
+	public fun <init> ()V
+	public fun <init> (Lkotlinx/serialization/json/Json;Ljava/net/http/HttpClient;)V
+	public synthetic fun <init> (Lkotlinx/serialization/json/Json;Ljava/net/http/HttpClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun fetchFromUrl (Ljava/lang/String;)Ldev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport;
+	public final fun loadFromFile (Ljava/io/File;)Ldev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/BuildReportIndex {
+	public fun <init> (Ldev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport;Ljava/lang/String;)V
+	public synthetic fun <init> (Ldev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun buildVisibleTree (Ljava/lang/String;Ljava/util/Set;)Ljava/util/List;
+	public final fun filterProjects (Ljava/lang/String;)Ljava/util/List;
+	public final fun getAllProjects ()Ljava/util/List;
+	public final fun getNormalizedRoot ()Ljava/lang/String;
+	public final fun getProjectsByBuild ()Ljava/util/Map;
+	public final fun getReport ()Ldev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport;
+	public final fun getRootScope ()Ljava/lang/String;
+	public final fun includedBuildOf (Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;)Ldev/fnc314/gradle/plugins/buildviewer/model/IncludedBuildInfo;
+	public final fun incomingDependenciesOf (Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;)Ljava/util/List;
+	public final fun outgoingWorkspaceDependenciesOf (Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;)Ljava/util/List;
+	public final fun relativeDirOf (Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;)Ljava/lang/String;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/IncludedBuildInfo {
+	public static final field Companion Ldev/fnc314/gradle/plugins/buildviewer/model/IncludedBuildInfo$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ldev/fnc314/gradle/plugins/buildviewer/model/IncludedBuildInfo;
+	public static synthetic fun copy$default (Ldev/fnc314/gradle/plugins/buildviewer/model/IncludedBuildInfo;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ldev/fnc314/gradle/plugins/buildviewer/model/IncludedBuildInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDir ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOfficialPath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class dev/fnc314/gradle/plugins/buildviewer/model/IncludedBuildInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Ldev/fnc314/gradle/plugins/buildviewer/model/IncludedBuildInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ldev/fnc314/gradle/plugins/buildviewer/model/IncludedBuildInfo;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ldev/fnc314/gradle/plugins/buildviewer/model/IncludedBuildInfo;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/IncludedBuildInfo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/IncomingDependency {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Z)Ldev/fnc314/gradle/plugins/buildviewer/model/IncomingDependency;
+	public static synthetic fun copy$default (Ldev/fnc314/gradle/plugins/buildviewer/model/IncomingDependency;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Ldev/fnc314/gradle/plugins/buildviewer/model/IncomingDependency;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfiguration ()Ljava/lang/String;
+	public final fun getFromQualifiedId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isCompositeSubstitution ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/OutgoingWorkspaceDependency {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Z)Ldev/fnc314/gradle/plugins/buildviewer/model/OutgoingWorkspaceDependency;
+	public static synthetic fun copy$default (Ldev/fnc314/gradle/plugins/buildviewer/model/OutgoingWorkspaceDependency;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Ldev/fnc314/gradle/plugins/buildviewer/model/OutgoingWorkspaceDependency;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfiguration ()Ljava/lang/String;
+	public final fun getTargetQualifiedId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isCompositeSubstitution ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport {
+	public static final field Companion Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/List;
+	public final fun component11 ()Ljava/util/List;
+	public final fun component12 ()Ljava/util/List;
+	public final fun component13 ()Ljava/util/Map;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;)Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;
+	public static synthetic fun copy$default (Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;ILjava/lang/Object;)Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBuildName ()Ljava/lang/String;
+	public final fun getDependencies ()Ljava/util/List;
+	public final fun getExtensions ()Ljava/util/List;
+	public final fun getGroup ()Ljava/lang/String;
+	public final fun getLocalPath ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPath ()Ljava/lang/String;
+	public final fun getPluginIds ()Ljava/util/List;
+	public final fun getPlugins ()Ljava/util/List;
+	public final fun getProjectDir ()Ljava/lang/String;
+	public final fun getProperties ()Ljava/util/Map;
+	public final fun getQualifiedId ()Ljava/lang/String;
+	public final fun getTasks ()Ljava/util/List;
+	public final fun getVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class dev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/ReportedDependency {
+	public static final field Companion Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedDependency$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedDependency;
+	public static synthetic fun copy$default (Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedDependency;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedDependency;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfiguration ()Ljava/lang/String;
+	public final fun getGroup ()Ljava/lang/String;
+	public final fun getKind ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTarget ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class dev/fnc314/gradle/plugins/buildviewer/model/ReportedDependency$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedDependency$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedDependency;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedDependency;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/ReportedDependency$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/ReportedExtension {
+	public static final field Companion Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedExtension$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedExtension;
+	public static synthetic fun copy$default (Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedExtension;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedExtension;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class dev/fnc314/gradle/plugins/buildviewer/model/ReportedExtension$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedExtension$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedExtension;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedExtension;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/ReportedExtension$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/ReportedTask {
+	public static final field Companion Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedTask$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedTask;
+	public static synthetic fun copy$default (Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedTask;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedTask;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getGroup ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class dev/fnc314/gradle/plugins/buildviewer/model/ReportedTask$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedTask$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedTask;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ldev/fnc314/gradle/plugins/buildviewer/model/ReportedTask;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/ReportedTask$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/TreeRow {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IZZLdev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;I)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()I
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun component7 ()Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;
+	public final fun component8 ()I
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IZZLdev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;I)Ldev/fnc314/gradle/plugins/buildviewer/model/TreeRow;
+	public static synthetic fun copy$default (Ldev/fnc314/gradle/plugins/buildviewer/model/TreeRow;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IZZLdev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;IILjava/lang/Object;)Ldev/fnc314/gradle/plugins/buildviewer/model/TreeRow;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDepth ()I
+	public final fun getDescendantProjectCount ()I
+	public final fun getHasChildren ()Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getParentId ()Ljava/lang/String;
+	public final fun getProject ()Ldev/fnc314/gradle/plugins/buildviewer/model/ProjectBuildReport;
+	public fun hashCode ()I
+	public final fun isExpanded ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport {
+	public static final field Companion Ldev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport$Companion;
+	public fun <init> (Ljava/lang/String;ILjava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;ILjava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;ILjava/util/List;Ljava/util/List;)Ldev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport;
+	public static synthetic fun copy$default (Ldev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport;Ljava/lang/String;ILjava/util/List;Ljava/util/List;ILjava/lang/Object;)Ldev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIncludedBuilds ()Ljava/util/List;
+	public final fun getProjectCount ()I
+	public final fun getProjects ()Ljava/util/List;
+	public final fun getWorkspaceName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class dev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Ldev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ldev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ldev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/model/WorkspaceBuildReport$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class dev/fnc314/gradle/plugins/buildviewer/project/CollectBuildReportsTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public final fun collectReports ()V
+	public abstract fun getLiveIncludedBuildsJson ()Lorg/gradle/api/provider/Property;
+	public abstract fun getOutputFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getProjectReportFiles ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getRootFilter ()Lorg/gradle/api/provider/Property;
+	public abstract fun getTopologyFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getWorkspaceName ()Lorg/gradle/api/provider/Property;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/project/ProjectBuildReportPlugin : org/gradle/api/Plugin {
+	public static final field BUILD_REPORT_ATTRIBUTE_VALUE Ljava/lang/String;
+	public static final field BUILD_REPORT_CONFIGURATION Ljava/lang/String;
+	public static final field BUILD_REPORT_ELEMENTS_CONFIGURATION Ljava/lang/String;
+	public static final field Companion Ldev/fnc314/gradle/plugins/buildviewer/project/ProjectBuildReportPlugin$Companion;
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/project/ProjectBuildReportPlugin$Companion {
+	public final fun getBUILD_REPORT_ATTRIBUTE ()Lorg/gradle/api/attributes/Attribute;
+}
+
+public abstract interface class dev/fnc314/gradle/plugins/buildviewer/project/ReportPayloadProvider {
+	public abstract fun invoke ()[B
+}
+
+public abstract class dev/fnc314/gradle/plugins/buildviewer/project/ReportProjectBuildInfoTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getOutputFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getReportJson ()Lorg/gradle/api/provider/Property;
+	public final fun writeReport ()V
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/project/RootBuildReportPlugin : org/gradle/api/Plugin {
+	public static final field Companion Ldev/fnc314/gradle/plugins/buildviewer/project/RootBuildReportPlugin$Companion;
+	public static final field DEFAULT_PORT I
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/project/RootBuildReportPlugin$Companion {
+}
+
+public abstract class dev/fnc314/gradle/plugins/buildviewer/project/RootBuildViewerExtension {
+	public fun <init> (Lorg/gradle/api/Project;)V
+	public final fun collectAllSubprojects ()V
+}
+
+public abstract class dev/fnc314/gradle/plugins/buildviewer/project/ServeBuildReportTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getPort ()Lorg/gradle/api/provider/Property;
+	public abstract fun getReportFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public final fun serve ()V
+}
+
+public abstract class dev/fnc314/gradle/plugins/buildviewer/project/ViewBuildReportTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getOffline ()Lorg/gradle/api/provider/Property;
+	public abstract fun getProjectFilter ()Lorg/gradle/api/provider/Property;
+	public abstract fun getReportFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getReportUrl ()Lorg/gradle/api/provider/Property;
+	public abstract fun getRootScope ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSummaryOnly ()Lorg/gradle/api/provider/Property;
+	public abstract fun getTtyPath ()Lorg/gradle/api/provider/Property;
+	public final fun view ()V
+}
+
+public abstract class dev/fnc314/gradle/plugins/buildviewer/settings/BuildViewerSettingsExtension {
+	public fun <init> (Lorg/gradle/api/model/ObjectFactory;)V
+	public final fun getAutoApply ()Lorg/gradle/api/provider/Property;
+	public final fun getIncludeRootProject ()Lorg/gradle/api/provider/Property;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/settings/BuildViewerSettingsPlugin : org/gradle/api/Plugin {
+	public static final field Companion Ldev/fnc314/gradle/plugins/buildviewer/settings/BuildViewerSettingsPlugin$Companion;
+	public static final field EXTENSION_NAME Ljava/lang/String;
+	public static final field PROJECT_REPORT_PLUGIN_ID Ljava/lang/String;
+	public static final field TOPOLOGY_RELATIVE_PATH Ljava/lang/String;
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/initialization/Settings;)V
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/settings/BuildViewerSettingsPlugin$Companion {
+	public final fun extractIncludedBuilds (Ljava/io/File;Ljava/util/Collection;)Ljava/util/List;
+}
+
+public abstract interface class dev/fnc314/gradle/plugins/buildviewer/ui/BuildReportReloader {
+	public abstract fun invoke ()Ldev/fnc314/gradle/plugins/buildviewer/model/BuildReportIndex;
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/ui/BuildViewerApp {
+	public fun <init> (Lcom/github/ajalt/mordant/terminal/Terminal;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lcom/github/ajalt/mordant/terminal/Terminal;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun printSummary (Ldev/fnc314/gradle/plugins/buildviewer/model/BuildReportIndex;)V
+	public final fun runInteractive (Ldev/fnc314/gradle/plugins/buildviewer/model/BuildReportIndex;Ljava/lang/String;)V
+	public static synthetic fun runInteractive$default (Ldev/fnc314/gradle/plugins/buildviewer/ui/BuildViewerApp;Ldev/fnc314/gradle/plugins/buildviewer/model/BuildReportIndex;Ljava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class dev/fnc314/gradle/plugins/buildviewer/ui/InspectorTab : java/lang/Enum {
+	public static final field DEPENDENCIES Ldev/fnc314/gradle/plugins/buildviewer/ui/InspectorTab;
+	public static final field EXTENSIONS Ldev/fnc314/gradle/plugins/buildviewer/ui/InspectorTab;
+	public static final field GRAPH Ldev/fnc314/gradle/plugins/buildviewer/ui/InspectorTab;
+	public static final field OVERVIEW Ldev/fnc314/gradle/plugins/buildviewer/ui/InspectorTab;
+	public static final field PLUGINS Ldev/fnc314/gradle/plugins/buildviewer/ui/InspectorTab;
+	public static final field TASKS Ldev/fnc314/gradle/plugins/buildviewer/ui/InspectorTab;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getLabel ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Ldev/fnc314/gradle/plugins/buildviewer/ui/InspectorTab;
+	public static fun values ()[Ldev/fnc314/gradle/plugins/buildviewer/ui/InspectorTab;
+}
+

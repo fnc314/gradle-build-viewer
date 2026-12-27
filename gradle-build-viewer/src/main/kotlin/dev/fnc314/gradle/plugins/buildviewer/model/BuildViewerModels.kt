@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
  *
  * @property workspaceName Root Gradle workspace name.
  * @property projectCount Number of self-reported projects included in [projects].
- * @property includedBuilds Official included builds discovered from `settings.gradle.kts`.
+ * @property includedBuilds Official included builds discovered from `settings.gradle.kts` / `gradle.includedBuilds`.
  * @property projects List of individual project reports across the workspace.
  */
 @Serializable
@@ -36,13 +36,14 @@ public data class IncludedBuildInfo(
  * Self-reported Gradle metadata for a single project.
  *
  * @property buildName Included build root name (e.g. `frontend`, `plugins-projects`).
- * @property path Official composite Gradle path invocable from workspace root (e.g. `:frontend:apps:android`).
+ * @property path Official composite Gradle path invocable from workspace root (e.g. `:app` or `:included-build:lib`).
  * @property localPath Gradle `project.path` relative to its own included build (e.g. `:apps:android` or `:`).
  * @property name Project name.
  * @property group Project Maven group.
  * @property version Project version.
  * @property projectDir Physical directory path relative to the workspace root (home of `gradlew`).
  * @property plugins Applied plugin class names.
+ * @property pluginIds Applied Gradle plugin IDs resolved from plugin descriptors.
  * @property extensions Configured Gradle extensions.
  * @property dependencies Declared outgoing dependencies.
  * @property tasks Registered Gradle tasks.
@@ -58,6 +59,7 @@ public data class ProjectBuildReport(
   public val version: String = "",
   public val projectDir: String = "",
   public val plugins: List<String> = emptyList(),
+  public val pluginIds: List<String> = emptyList(),
   public val extensions: List<ReportedExtension> = emptyList(),
   public val dependencies: List<ReportedDependency> = emptyList(),
   public val tasks: List<ReportedTask> = emptyList(),

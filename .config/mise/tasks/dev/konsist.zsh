@@ -4,4 +4,4 @@
 set -euo pipefail
 
 cd "${MISE_PROJECT_ROOT}" || exit
-./gradlew test --tests '*Konsist*' --rerun-tasks --no-build-cache "$@"
+./gradlew :gradle-build-viewer:konsistTest "$@"

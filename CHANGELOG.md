@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
+
+## version/2.0.0 (2026-12-25)
+
+- feat: migrate interactive terminal viewer into gradle-build-viewer for 2.0.0
+
+## version/1.2.0 (2026-12-24)
+
+- feat: declare configuration cache and isolated projects support
+
+## version/1.1.2 (2026-12-24)
+
+- fix: validate release README pins correctly
+- docs: document repository usage and align release versions
+
+## version/1.1.1 (2026-12-24)
+
+- fixed workflow missing zsh
+- dokka fixes
+
+## version/1.1.0 (2026-12-24)
+
+- new url
+
+## version/1.0.0 (2026-12-24)
+
+- feat: initial gradle-build-viewer plugin (v1.0.0)

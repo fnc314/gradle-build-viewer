@@ -6,3 +6,22 @@ docs/api/
 *.iml
 .DS_Store
 .env.local
+
+# Agent runner local state, caches, and logs. Tracked thin pointer files
+# stay allowlisted so the canonical AGENTS.md / .agents/ rules travel with git.
+.agents/**/*.log
+.agents/sessions/
+.claude/*
+!.claude/CLAUDE.md
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/README.md
+.gemini/*
+!.gemini/GEMINI.md
+.junie/*
+!.junie/AGENTS.md
+.opencode/*
+!.opencode/OPENCODE.md
+.qwen/*
+!.qwen/QWEN.md
+

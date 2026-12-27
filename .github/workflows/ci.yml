@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     name: Check, Test & Lint
@@ -28,8 +32,14 @@ jobs:
         with:
           gradle-version: wrapper
 
-      - name: Run Gradle checks, plugin validation & Detekt
-        run: ./gradlew check validatePlugins detekt
+      - name: Run Gradle checks, plugin validation, Detekt & CLI jar
+        run: ./gradlew check validatePlugins detekt :gradle-build-viewer:cliExecutableJar
+
+      - name: Verify sample builds against local checkout
+        run: |
+          ./gradlew -p samples/basic collectBuildReports -PuseLocalPlugin=true
+          ./gradlew -p samples/composite-build collectBuildReports -PuseLocalPlugin=true
+          java -jar gradle-build-viewer/build/libs/gradle-build-viewer-*-cli.jar --file samples/composite-build/build/reports/build-info/workspace-report.json --summary
 
       - name: Lint GitHub Actions workflows with Arbitre
         run: arbitre --profile correctness --color --debug --verbose

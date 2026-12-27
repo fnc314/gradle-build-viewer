@@ -10,6 +10,9 @@ pluginManagement {
     gradlePluginPortal()
     mavenCentral()
   }
+  if (providers.gradleProperty("useLocalPlugin").isPresent) {
+    includeBuild("../..")
+  }
 }
 
 plugins {

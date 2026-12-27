@@ -9,8 +9,9 @@ import kotlin.test.assertEquals
  * Round-trip serialization tests for [WorkspaceBuildReport] and [IncludedBuildInfo].
  */
 internal class BuildViewerModelsTest {
+  /** Verifies workspace reports with included builds serialize and deserialize identically. */
   @Test
-  fun serializesAndDeserializesWorkspaceReportWithIncludedBuilds() {
+  internal fun serializesAndDeserializesWorkspaceReportWithIncludedBuilds() {
     val includedBuild =
       IncludedBuildInfo(
         name = "plugins-projects",

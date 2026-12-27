@@ -96,17 +96,17 @@
           <tr>
             <td><code>dev.fnc314.gradle.plugins.build-viewer.settings</code></td>
             <td><code>Settings</code></td>
-            <td>Writes <code>included-builds.json</code> topology and optionally auto-applies the project plugin.</td>
+            <td>Writes <code>included-builds.json</code> topology and optionally auto-applies the project plugin (including root projects by default).</td>
           </tr>
           <tr>
             <td><code>dev.fnc314.gradle.plugins.build-viewer.project</code></td>
             <td><code>Project</code></td>
-            <td>Emits <code>project-report.json</code> via <code>:reportProjectBuildInfo</code> and <code>buildReportElements</code>.</td>
+            <td>Emits <code>project-report.json</code> lazily via <code>:reportProjectBuildInfo</code> and <code>buildReportElements</code>.</td>
           </tr>
           <tr>
             <td><code>dev.fnc314.gradle.plugins.build-viewer.root</code></td>
             <td>Root <code>Project</code></td>
-            <td>Aggregates <code>workspace-report.json</code> via <code>:collectBuildReports</code>, serves it on <code>127.0.0.1</code> via <code>:serveBuildReport</code>, and launches the interactive TUI via <code>:viewBuildReport</code>.</td>
+            <td>Aggregates <code>workspace-report.json</code> via <code>:collectBuildReports</code>, serves fresh JSON on <code>127.0.0.1</code> via <code>:serveBuildReport</code>, and launches the TUI via <code>:viewBuildReport</code>.</td>
           </tr>
         </tbody>
       </table>
@@ -114,7 +114,7 @@
 
     <section>
       <h2>Interactive Terminal UI</h2>
-      <p>Run <code>./gradlew :viewBuildReport --console=plain</code> to explore builds, outgoing/incoming dependencies, plugins, extensions, tasks, and dependency graphs with Vim-style navigation.</p>
+      <p>Run <code>./gradlew :viewBuildReport --no-daemon --console=plain</code> or the standalone CLI JAR to explore builds, intra-build and composite dependencies, plugin IDs, extensions, grouped tasks, and dependency graphs with Vim-style navigation.</p>
       <p><img src="./assets/tui-overview.svg" alt="Gradle Build Viewer Terminal UI — Overview Tab" style="width: 100%; border-radius: 8px; border: 1px solid var(--border);" /></p>
       <p><img src="./assets/tui-dependencies.svg" alt="Gradle Build Viewer Terminal UI — Dependencies Tab" style="width: 100%; border-radius: 8px; border: 1px solid var(--border);" /></p>
     </section>
@@ -128,12 +128,25 @@ plugins {
 
 // build.gradle.kts (root)
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.root") version "1.0.0"
+  id("dev.fnc314.gradle.plugins.build-viewer.root") version "2.0.0"
+}
+
+dependencies {
+  buildReport(project(":app"))
+}
+
+// app/build.gradle.kts
+plugins {
+  id("dev.fnc314.gradle.plugins.build-viewer.project") version "2.0.0"
 }
 
 // Run from workspace root
 ./gradlew :collectBuildReports
-./gradlew :serveBuildReport -PbuildReportPort=8787</code></pre>
+./gradlew :serveBuildReport -PbuildReportPort=8787
+./gradlew :viewBuildReport --no-daemon --console=plain
+
+// Or launch the standalone CLI JAR directly in any terminal
+java -jar gradle-build-viewer-2.0.0-cli.jar --url http://127.0.0.1:8787/api/build-report.json</code></pre>
     </section>
 
     <footer>

@@ -1,4 +1,10 @@
+import org.gradle.api.file.ArchiveOperations
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.tasks.Classpath
+import org.gradle.api.tasks.bundling.Jar
 import org.gradle.plugin.compatibility.compatibility
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+import javax.inject.Inject
 
 plugins {
   alias(libs.plugins.buildviewer.kotlin.plugin)
@@ -10,12 +16,30 @@ plugins {
 group = rootProject.property("group").toString()
 version = libs.versions.project.get()
 
+kotlin {
+  @OptIn(ExperimentalAbiValidation::class)
+  abiValidation {
+    referenceDumpDir = layout.projectDirectory.dir("api")
+  }
+}
+
+val cliRuntime: Configuration =
+  configurations.create("cliRuntime") {
+    description = "Runtime dependencies bundled into the standalone executable CLI JAR without gradleApi()."
+    isCanBeConsumed = false
+    isCanBeResolved = true
+  }
+
 dependencies {
   gradleApi()
   api(libs.kotlinx.serialization.json)
   implementation(libs.clikt)
   implementation(libs.mordant)
   implementation(libs.mordant.jna)
+  cliRuntime(libs.kotlinx.serialization.json)
+  cliRuntime(libs.clikt)
+  cliRuntime(libs.mordant)
+  cliRuntime(libs.mordant.jna)
   testImplementation(libs.kotlin.test)
   testImplementation(libs.konsist)
   testImplementation(gradleTestKit())
@@ -24,6 +48,81 @@ dependencies {
 // Exclude FFM provider which fails at runtime on getStdinTermios()
 configurations.all {
   exclude(group = "com.github.ajalt.mordant", module = "mordant-jvm-ffm-jvm")
+}
+
+val mainClassName = "dev.fnc314.gradle.plugins.buildviewer.cli.MainKt"
+
+tasks.named<Jar>("jar") {
+  manifest {
+    attributes("Main-Class" to mainClassName)
+  }
+}
+
+abstract class ExecutableCliJarTask : Jar() {
+  @get:Inject
+  abstract val archiveOperations: ArchiveOperations
+
+  @get:Classpath
+  abstract val runtimeClasspath: ConfigurableFileCollection
+
+  init {
+    from(
+      runtimeClasspath.elements.map { locations ->
+        locations.map { location ->
+          val file = location.asFile
+          if (file.isDirectory) file else archiveOperations.zipTree(file)
+        }
+      },
+    ) {
+      exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
+    }
+  }
+}
+
+val cliExecutableJar =
+  tasks.register<ExecutableCliJarTask>("cliExecutableJar") {
+    group = "build"
+    description = "Assembles a standalone executable CLI JAR without gradleApi()."
+    archiveClassifier.set("cli")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+      attributes(
+        "Main-Class" to mainClassName,
+        "Enable-Native-Access" to "ALL-UNNAMED",
+      )
+    }
+    dependsOn(tasks.named("classes"))
+    from(sourceSets.main.get().output)
+    runtimeClasspath.from(cliRuntime)
+  }
+
+tasks.named("assemble") {
+  dependsOn(cliExecutableJar)
+}
+
+val cachedTestTask = tasks.named<Test>("test")
+cachedTestTask.configure {
+  filter {
+    excludeTestsMatching("*Konsist*")
+  }
+}
+
+val konsistTest =
+  tasks.register<Test>("konsistTest") {
+    group = "verification"
+    description = "Runs Konsist standards and architecture tests (never cached)."
+    testClassesDirs = cachedTestTask.get().testClassesDirs
+    classpath = cachedTestTask.get().classpath
+    useJUnitPlatform()
+    filter {
+      includeTestsMatching("*Konsist*")
+    }
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+  }
+
+tasks.named("check") {
+  dependsOn(konsistTest)
 }
 
 gradlePlugin {

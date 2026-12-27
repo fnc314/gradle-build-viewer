@@ -5,12 +5,30 @@ package dev.fnc314.gradle.plugins.buildviewer.model
  *
  * @property fromQualifiedId Qualified ID of the depending project.
  * @property configuration Configuration through which the dependency is declared.
+ * @property isCompositeSubstitution `true` when resolved across included builds via Maven `(group, name)` coordinates.
  */
-public data class IncomingDependency(public val fromQualifiedId: String, public val configuration: String)
+public data class IncomingDependency(
+  public val fromQualifiedId: String,
+  public val configuration: String,
+  public val isCompositeSubstitution: Boolean = false,
+)
+
+/**
+ * A resolved outgoing workspace dependency edge (intra-build `project(...)` or cross-build composite substitution).
+ *
+ * @property targetQualifiedId Canonical qualified ID of the target workspace project.
+ * @property configuration Configuration through which the dependency is declared.
+ * @property isCompositeSubstitution `true` when resolved across included builds via Maven `(group, name)` coordinates.
+ */
+public data class OutgoingWorkspaceDependency(
+  public val targetQualifiedId: String,
+  public val configuration: String,
+  public val isCompositeSubstitution: Boolean = false,
+)
 
 /**
  * Analytical index over a [WorkspaceBuildReport], grouping projects by included build
- * and pre-computing reverse (incoming) dependency directions.
+ * and pre-computing both intra-build and cross-included-build dependency directions.
  *
  * @property report Underlying [WorkspaceBuildReport].
  * @property rootScope Optional workspace-relative root directory to narrow visible projects.
@@ -23,6 +41,11 @@ public class BuildReportIndex(public val report: WorkspaceBuildReport, public va
 
   private val includedBuildsByName: Map<String, IncludedBuildInfo> =
     report.includedBuilds.associateBy { it.name }
+
+  private val includedBuildsByDirDesc: List<IncludedBuildInfo> =
+    report.includedBuilds
+      .filter { it.dir.trim('/').let { dir -> dir.isNotEmpty() && dir != "." } }
+      .sortedByDescending { it.dir.trim('/').length }
 
   private val scopedProjects: List<ProjectBuildReport> =
     if (normalizedRoot.isEmpty()) {
@@ -49,6 +72,31 @@ public class BuildReportIndex(public val report: WorkspaceBuildReport, public va
   public val allProjects: List<ProjectBuildReport> =
     projectsByBuild.values.flatten()
 
+  private val incomingByTarget: Map<String, List<IncomingDependency>>
+  private val outgoingBySource: Map<String, List<OutgoingWorkspaceDependency>>
+
+  init {
+    val coordinateIndex =
+      allProjects
+        .filter { it.group.isNotBlank() && it.name.isNotBlank() }
+        .groupBy { it.group to it.name }
+    val incoming = mutableMapOf<String, MutableList<IncomingDependency>>()
+    val outgoing = mutableMapOf<String, MutableList<OutgoingWorkspaceDependency>>()
+
+    for (project in allProjects) {
+      indexProjectDependencies(project, coordinateIndex, incoming, outgoing)
+    }
+
+    incomingByTarget =
+      incoming.mapValues { (_, list) ->
+        list.distinct().sortedWith(compareBy({ it.fromQualifiedId }, { it.configuration }))
+      }
+    outgoingBySource =
+      outgoing.mapValues { (_, list) ->
+        list.distinct().sortedWith(compareBy({ it.targetQualifiedId }, { it.configuration }))
+      }
+  }
+
   /**
    * Returns [project]'s directory relative to [normalizedRoot] (or workspace root if unscoped).
    *
@@ -63,33 +111,24 @@ public class BuildReportIndex(public val report: WorkspaceBuildReport, public va
   }
 
   /**
-   * Returns the official [IncludedBuildInfo] for [project]'s build, if available.
+   * Returns the official [IncludedBuildInfo] for [project]'s build, matching by build name
+   * first and falling back to longest workspace-relative directory prefix.
    *
    * @param project Target project.
    * @return Matching [IncludedBuildInfo] or `null`.
    */
-  public fun includedBuildOf(project: ProjectBuildReport): IncludedBuildInfo? = includedBuildsByName[project.buildName]
-
-  private val incomingByTarget: Map<String, List<IncomingDependency>> =
-    buildMap<String, MutableList<IncomingDependency>> {
-      for (project in allProjects) {
-        for (dep in project.dependencies) {
-          if (dep.kind == "project") {
-            val targetKey =
-              if (dep.target == ":${project.buildName}" || dep.target.startsWith(":${project.buildName}:")) {
-                dep.target
-              } else {
-                ":${project.buildName}${dep.target}"
-              }
-            getOrPut(targetKey) { mutableListOf() }
-              .add(IncomingDependency(project.qualifiedId, dep.configuration))
-          }
-        }
-      }
-    }.mapValues { (_, list) -> list.distinct().sortedBy { it.fromQualifiedId } }
+  public fun includedBuildOf(project: ProjectBuildReport): IncludedBuildInfo? {
+    includedBuildsByName[project.buildName]?.let { return it }
+    val dir = project.projectDir.trim('/')
+    if (dir.isEmpty() || dir == ".") return null
+    return includedBuildsByDirDesc.firstOrNull { inc ->
+      val incDir = inc.dir.trim('/')
+      dir == incDir || dir.startsWith("$incDir/")
+    }
+  }
 
   /**
-   * Returns all projects that declare a project dependency on [project].
+   * Returns all workspace projects that depend on [project] (intra-build or composite GAV substitution).
    *
    * @param project Target project to inspect.
    * @return Sorted list of [IncomingDependency] edges pointing to [project].
@@ -98,7 +137,16 @@ public class BuildReportIndex(public val report: WorkspaceBuildReport, public va
     incomingByTarget[project.qualifiedId].orEmpty()
 
   /**
-   * Filters [allProjects] by a case-insensitive substring match against build name, path, or group.
+   * Returns all resolved workspace dependency edges declared by [project] (intra-build or composite GAV substitution).
+   *
+   * @param project Source project to inspect.
+   * @return Sorted list of [OutgoingWorkspaceDependency] edges originating from [project].
+   */
+  public fun outgoingWorkspaceDependenciesOf(project: ProjectBuildReport): List<OutgoingWorkspaceDependency> =
+    outgoingBySource[project.qualifiedId].orEmpty()
+
+  /**
+   * Filters [allProjects] by a case-insensitive substring match against build name, path, name, group, or directory.
    *
    * @param query Search query; blank returns all projects.
    * @return Matching projects in deterministic order.
@@ -109,7 +157,9 @@ public class BuildReportIndex(public val report: WorkspaceBuildReport, public va
     return allProjects.filter { project ->
       project.buildName.contains(trimmed, ignoreCase = true) ||
         project.path.contains(trimmed, ignoreCase = true) ||
-        project.group.contains(trimmed, ignoreCase = true)
+        project.name.contains(trimmed, ignoreCase = true) ||
+        project.group.contains(trimmed, ignoreCase = true) ||
+        project.projectDir.contains(trimmed, ignoreCase = true)
     }
   }
 
@@ -144,11 +194,45 @@ public class BuildReportIndex(public val report: WorkspaceBuildReport, public va
       }
     }
 
+    root.computeCounts()
     val rows = mutableListOf<TreeRow>()
     for (buildNode in root.children.values.sortedBy { it.label }) {
       walkTree(buildNode, 0, autoExpand, expandedIds, rows)
     }
     return rows
+  }
+
+  private fun indexProjectDependencies(
+    project: ProjectBuildReport,
+    coordinateIndex: Map<Pair<String, String>, List<ProjectBuildReport>>,
+    incoming: MutableMap<String, MutableList<IncomingDependency>>,
+    outgoing: MutableMap<String, MutableList<OutgoingWorkspaceDependency>>,
+  ) {
+    for (dep in project.dependencies) {
+      if (dep.kind == "project") {
+        val targetKey = resolveIntraBuildTargetKey(project.buildName, dep.target)
+        incoming.getOrPut(targetKey) { mutableListOf() }
+          .add(IncomingDependency(project.qualifiedId, dep.configuration, isCompositeSubstitution = false))
+        outgoing.getOrPut(project.qualifiedId) { mutableListOf() }
+          .add(OutgoingWorkspaceDependency(targetKey, dep.configuration, isCompositeSubstitution = false))
+      } else if (dep.group.isNotBlank() && dep.name.isNotBlank()) {
+        val targets = coordinateIndex[dep.group to dep.name].orEmpty()
+        for (target in targets) {
+          if (target.qualifiedId != project.qualifiedId) {
+            incoming.getOrPut(target.qualifiedId) { mutableListOf() }
+              .add(IncomingDependency(project.qualifiedId, dep.configuration, isCompositeSubstitution = true))
+            outgoing.getOrPut(project.qualifiedId) { mutableListOf() }
+              .add(OutgoingWorkspaceDependency(target.qualifiedId, dep.configuration, isCompositeSubstitution = true))
+          }
+        }
+      }
+    }
+  }
+
+  private fun resolveIntraBuildTargetKey(buildName: String, target: String): String = when {
+    target == ":$buildName" || target.startsWith(":$buildName:") -> target
+    target == ":" -> ":$buildName"
+    else -> ":$buildName$target"
   }
 
   private fun walkTree(
@@ -169,7 +253,7 @@ public class BuildReportIndex(public val report: WorkspaceBuildReport, public va
         hasChildren = hasChildren,
         isExpanded = isExpanded,
         project = node.project,
-        descendantProjectCount = node.countProjects(),
+        descendantProjectCount = node.descendantProjectCount,
       )
     if (isExpanded) {
       for (child in node.children.values.sortedBy { it.label }) {
@@ -202,20 +286,38 @@ public data class TreeRow(
   public val descendantProjectCount: Int,
 )
 
+/**
+ * Mutable intermediate tree node used while building [TreeRow] projections.
+ *
+ * @property id Unique hierarchical node ID.
+ * @property label Short segment label.
+ * @property parentId Parent node ID, or `null` for top-level included builds.
+ * @property project Associated [ProjectBuildReport] if this node represents a Gradle project.
+ * @property descendantProjectCount Memoized count of projects at or beneath this node.
+ * @property children Child nodes keyed by node ID.
+ */
 private class MutableTreeNode(
-  val id: String,
-  val label: String,
-  val parentId: String?,
-  var project: ProjectBuildReport? = null,
-  val children: MutableMap<String, MutableTreeNode> = linkedMapOf(),
+  internal val id: String,
+  internal val label: String,
+  internal val parentId: String?,
+  internal var project: ProjectBuildReport? = null,
+  internal var descendantProjectCount: Int = 0,
+  internal val children: MutableMap<String, MutableTreeNode> = linkedMapOf(),
 ) {
   /** Returns an existing child node for [id] or creates and registers a new one. */
-  fun child(
+  internal fun child(
     id: String,
     label: String,
     parentId: String?,
   ): MutableTreeNode = children.getOrPut(id) { MutableTreeNode(id, label, parentId) }
 
-  /** Counts all Gradle projects at or beneath this tree node. */
-  fun countProjects(): Int = (if (project != null) 1 else 0) + children.values.sumOf { it.countProjects() }
+  /** Computes and caches descendant project counts bottom-up in a single pass. */
+  internal fun computeCounts(): Int {
+    var total = if (project != null) 1 else 0
+    for (child in children.values) {
+      total += child.computeCounts()
+    }
+    descendantProjectCount = total
+    return total
+  }
 }

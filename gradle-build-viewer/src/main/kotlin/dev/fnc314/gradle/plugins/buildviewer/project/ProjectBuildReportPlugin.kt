@@ -18,6 +18,7 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import java.io.File
+import java.util.Locale
 
 /**
  * Gradle task that writes a self-reported JSON snapshot of a single project's
@@ -51,23 +52,26 @@ public abstract class ReportProjectBuildInfoTask : DefaultTask() {
 /**
  * Consumer-agnostic convention plugin allowing any Gradle project to self-report its
  * coordinates, official composite path, local path, workspace-relative directory,
- * properties, plugins, extensions, outgoing dependencies, and registered tasks
+ * properties, plugins, plugin IDs, extensions, outgoing dependencies, and registered tasks
  * into a JSON artifact exposed via the `buildReportElements` outgoing configuration.
  */
 public class ProjectBuildReportPlugin : Plugin<Project> {
   override fun apply(target: Project) {
+    val reportFile = target.layout.buildDirectory.file("reports/build-info/project-report.json")
     val reportTask =
       target.tasks.register("reportProjectBuildInfo", ReportProjectBuildInfoTask::class.java) { task ->
         task.group = "reporting"
         task.description =
           "Self-reports this project's Gradle properties, plugins, extensions, dependencies, and tasks as JSON."
-        task.outputFile.set(target.layout.buildDirectory.file("reports/build-info/project-report.json"))
+        task.outputFile.set(reportFile)
+        if (target.state.executed) {
+          task.reportJson.set(JSON.encodeToString(buildProjectReport(target)))
+        } else {
+          target.afterEvaluate {
+            task.reportJson.set(JSON.encodeToString(buildProjectReport(target)))
+          }
+        }
       }
-
-    target.afterEvaluate {
-      val reportJson = JSON.encodeToString(buildProjectReport(target))
-      reportTask.configure { task -> task.reportJson.set(reportJson) }
-    }
 
     val reportElements =
       target.configurations.create(BUILD_REPORT_ELEMENTS_CONFIGURATION) { config ->
@@ -76,7 +80,7 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
         config.attributes.attribute(BUILD_REPORT_ATTRIBUTE, BUILD_REPORT_ATTRIBUTE_VALUE)
       }
 
-    target.artifacts.add(reportElements.name, reportTask.flatMap { it.outputFile }) { artifact ->
+    reportElements.outgoing.artifact(reportFile) { artifact ->
       artifact.builtBy(reportTask)
     }
   }
@@ -84,18 +88,26 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
   private fun buildProjectReport(project: Project): ProjectBuildReport {
     val buildName = project.gradle.rootProject.name
     val localPath = project.path
-    val fullPath = if (localPath == ":") ":$buildName" else ":$buildName$localPath"
+    val isIncludedBuild = project.gradle.parent != null
+    val fullPath =
+      when {
+        !isIncludedBuild -> localPath
+        localPath == ":" -> ":$buildName"
+        else -> ":$buildName$localPath"
+      }
     val workspaceRootDir = resolveWorkspaceRootDir(project)
     val projectDirRel =
       runCatching {
         project.projectDir.relativeTo(workspaceRootDir).path.replace(File.separatorChar, '/').ifEmpty { "." }
       }.getOrDefault(project.projectDir.name)
 
+    val pluginClasses = project.plugins.map { it::class.java }
     val plugins =
-      project.plugins
-        .map { it::class.java.name }
+      pluginClasses
+        .map { PluginIdResolver.normalizeImplementationClassName(it) }
         .distinct()
         .sorted()
+    val pluginIds = PluginIdResolver.resolvePluginIds(pluginClasses)
 
     val extensions =
       project.extensions.extensionsSchema.elements
@@ -115,6 +127,7 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
       version = project.version.toString(),
       projectDir = projectDirRel,
       plugins = plugins,
+      pluginIds = pluginIds,
       extensions = extensions,
       dependencies = dependencies,
       tasks = tasks,
@@ -172,38 +185,21 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
           putAll(project.providers.gradlePropertiesPrefixedBy(prefix).get())
         }
       }
-
-    return selectedProperties
-      .filterKeys { key -> isSafePropertyKey(key) }
-      .mapNotNull { (k, v) ->
-        val text = v.take(MAX_PROPERTY_LENGTH)
-        if (text.contains('\n')) return@mapNotNull null
-        k to text
-      }.sortedBy { it.first.lowercase() }
-      .take(MAX_REPORTED_PROPERTIES)
-      .toMap()
+    return filterSafeProperties(selectedProperties)
   }
 
   private fun resolveWorkspaceRootDir(project: Project): File {
     var current = project.gradle
-    while (current.parent != null) {
-      current = current.parent!!
+    var parent = current.parent
+    while (parent != null) {
+      current = parent
+      parent = current.parent
     }
     return current.rootProject.projectDir
   }
 
-  private fun isSafePropertyKey(key: String): Boolean {
-    val lower = key.lowercase()
-    val sensitive = listOf("token", "secret", "password", "key", "auth", "credential", "signing")
-    if (sensitive.any { lower.contains(it) }) return false
-    return key in SAFE_PROPERTIES ||
-      key.startsWith("org.gradle.") ||
-      key.startsWith("kotlin.") ||
-      key.startsWith("android.")
-  }
-
   /**
-   * Shared constants for build-report outgoing/resolvable configurations.
+   * Shared constants and property filtering helpers for build-report outgoing/resolvable configurations.
    */
   public companion object {
     /** Outgoing consumable configuration name exposed by each reporting project. */
@@ -233,6 +229,42 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
         "status",
       )
 
+    private val SENSITIVE_MARKERS: List<String> =
+      listOf("token", "secret", "password", "key", "auth", "credential", "signing")
+
     private val JSON: Json = Json { prettyPrint = true }
+
+    /**
+     * Filters raw project properties to remove sensitive keys and multiline values (checked before truncation),
+     * retaining core [SAFE_PROPERTIES] first within the 40-entry budget.
+     *
+     * @param rawProperties Candidate project property entries.
+     * @return Filtered, truncated, and case-insensitively sorted map of safe properties.
+     */
+    internal fun filterSafeProperties(rawProperties: Map<String, String>): Map<String, String> {
+      val safeEntries =
+        rawProperties
+          .filterKeys { key -> isSafePropertyKey(key) }
+          .mapNotNull { (key, value) ->
+            if (value.contains('\n') || value.contains('\r')) return@mapNotNull null
+            key to value.take(MAX_PROPERTY_LENGTH)
+          }
+      val (coreEntries, prefixedEntries) = safeEntries.partition { (key, _) -> key in SAFE_PROPERTIES }
+      val selected =
+        (
+          coreEntries.sortedBy { it.first.lowercase(Locale.ROOT) } +
+            prefixedEntries.sortedBy { it.first.lowercase(Locale.ROOT) }
+          ).take(MAX_REPORTED_PROPERTIES)
+      return selected.sortedBy { it.first.lowercase(Locale.ROOT) }.toMap()
+    }
+
+    private fun isSafePropertyKey(key: String): Boolean {
+      val lower = key.lowercase(Locale.ROOT)
+      if (SENSITIVE_MARKERS.any { lower.contains(it) }) return false
+      return key in SAFE_PROPERTIES ||
+        key.startsWith("org.gradle.") ||
+        key.startsWith("kotlin.") ||
+        key.startsWith("android.")
+    }
   }
 }

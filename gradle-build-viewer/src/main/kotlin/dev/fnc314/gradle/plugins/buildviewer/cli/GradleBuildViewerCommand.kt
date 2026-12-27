@@ -1,6 +1,7 @@
 package dev.fnc314.gradle.plugins.buildviewer.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.terminal
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
@@ -35,7 +36,7 @@ public class GradleBuildViewerCommand : CliktCommand(name = "gradle-build-viewer
     }
 
     val index = loader()
-    val app = BuildViewerApp(reloader = loader)
+    val app = BuildViewerApp(terminal = currentContext.terminal, reloader = loader)
     if (summary) {
       app.printSummary(index)
     } else {
