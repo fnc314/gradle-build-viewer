@@ -80,6 +80,8 @@
       </p>
       <div class="actions">
         <a class="btn primary" href="./api/index.html">Dokka API Reference</a>
+        <a class="btn" href="#tasks">Tasks</a>
+        <a class="btn" href="#changelog">Changelog</a>
         <a class="btn" href="https://github.com/fnc314/gradle-build-viewer">GitHub Repository</a>
         <a class="btn" href="https://plugins.gradle.org/plugin/dev.fnc314.gradle.plugins.build-viewer.settings">Gradle Plugin Portal</a>
       </div>
@@ -147,6 +149,101 @@ plugins {
 
 // Or launch the standalone CLI JAR directly in any terminal
 java -jar gradle-build-viewer-3.2.0-cli.jar --url http://127.0.0.1:8787/api/build-report.json</code></pre>
+    </section>
+
+    <section id="tasks">
+      <h2>Mise &amp; Gradle Tasks</h2>
+      <table>
+        <thead>
+          <tr><th>Task</th><th>Tool</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>./gradlew :collectBuildReports</code></td><td>Gradle</td><td>Aggregates per-project build reports into <code>workspace-report.json</code>.</td></tr>
+          <tr><td><code>./gradlew :serveBuildReport</code></td><td>Gradle</td><td>Serves <code>workspace-report.json</code> over loopback HTTP (<code>127.0.0.1</code>).</td></tr>
+          <tr><td><code>./gradlew :viewBuildReport</code></td><td>Gradle</td><td>Launches the interactive Vim-style terminal UI.</td></tr>
+          <tr><td><code>./gradlew check</code></td><td>Gradle</td><td>Runs unit tests, Detekt, Konsist, ABI validation, and plugin validation.</td></tr>
+          <tr><td><code>mise run release --minor</code></td><td>Mise</td><td>Generates <code>CHANGELOG.md</code>, updates <code>docs/index.html</code>, bumps versions, tags, and pushes.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="changelog">
+      <h2>Changelog</h2>
+      <div class="changelog-list">
+        <!-- CHANGELOG:START -->
+        <article class="changelog-release">
+          <h3>version/3.2.0 (2026-12-28)</h3>
+          <ul>
+          <li>chore: target Java 26</li>
+          </ul>
+        </article>
+        <article class="changelog-release">
+          <h3>version/3.1.2 (2026-12-27)</h3>
+          <ul>
+          <li>chore(deps): update kotlinx-serialization to 1.13.0</li>
+          <li>chore(ci): update upload/download-artifact actions to Node 24 versions</li>
+          </ul>
+        </article>
+        <article class="changelog-release">
+          <h3>version/3.1.1 (2026-12-27)</h3>
+          <ul>
+          <li>chore(ci): update GitHub Actions workflow dependencies</li>
+          </ul>
+        </article>
+        <article class="changelog-release">
+          <h3>version/3.1.0 (2026-12-27)</h3>
+          <ul>
+          <li>docs: add missing 3.0.0 changelog section</li>
+          <li>docs: sync landing page version pins to 3.0.0</li>
+          <li>Harden build viewer flows and adopt universal agent/plan conventions</li>
+          </ul>
+        </article>
+        <article class="changelog-release">
+          <h3>version/3.0.0 (2026-12-26)</h3>
+          <ul>
+          <li>chore: align root project name, docs badge, and mise release task flags</li>
+          </ul>
+        </article>
+        <article class="changelog-release">
+          <h3>version/2.0.0 (2026-12-25)</h3>
+          <ul>
+          <li>feat: migrate interactive terminal viewer into gradle-build-viewer for 2.0.0</li>
+          </ul>
+        </article>
+        <article class="changelog-release">
+          <h3>version/1.2.0 (2026-12-24)</h3>
+          <ul>
+          <li>feat: declare configuration cache and isolated projects support</li>
+          </ul>
+        </article>
+        <article class="changelog-release">
+          <h3>version/1.1.2 (2026-12-24)</h3>
+          <ul>
+          <li>fix: validate release README pins correctly</li>
+          <li>docs: document repository usage and align release versions</li>
+          </ul>
+        </article>
+        <article class="changelog-release">
+          <h3>version/1.1.1 (2026-12-24)</h3>
+          <ul>
+          <li>fixed workflow missing zsh</li>
+          <li>dokka fixes</li>
+          </ul>
+        </article>
+        <article class="changelog-release">
+          <h3>version/1.1.0 (2026-12-24)</h3>
+          <ul>
+          <li>new url</li>
+          </ul>
+        </article>
+        <article class="changelog-release">
+          <h3>version/1.0.0 (2026-12-24)</h3>
+          <ul>
+          <li>feat: initial gradle-build-viewer plugin (v1.0.0)</li>
+          </ul>
+        </article>
+        <!-- CHANGELOG:END -->
+      </div>
     </section>
 
     <footer>

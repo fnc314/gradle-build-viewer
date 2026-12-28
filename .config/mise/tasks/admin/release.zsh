@@ -193,47 +193,7 @@ if [[ "$(sed -n -E 's/^[[:space:]]*project[[:space:]]*=[[:space:]]*"([^"]+)"/\1/
   exit 1
 fi
 
-RELEASE_DATE="$(date +%Y-%m-%d)"
-LOG_RANGE="HEAD"
-if [[ -n "$PREV_GIT_TAG" ]]; then
-  LOG_RANGE="${PREV_GIT_TAG}..HEAD"
-fi
-COMMITS=("${(@f)$(git log "$LOG_RANGE" --no-merges --pretty=format:"%s")}")
-COMMITS=("${(@)COMMITS:#}")
-
-ENTRY_LINES=("## version/${VERSION} (${RELEASE_DATE})" "")
-if (( ${#COMMITS[@]} == 0 )); then
-  ENTRY_LINES+=("- Release version ${VERSION}")
-else
-  TOTAL_COMMITS=${#COMMITS[@]}
-  SHOWN_COUNT=$TOTAL_COMMITS
-  if (( SHOWN_COUNT > MAX_CHANGELOG_COMMITS )); then
-    SHOWN_COUNT=$MAX_CHANGELOG_COMMITS
-  fi
-  for (( idx = 1; idx <= SHOWN_COUNT; idx++ )); do
-    ENTRY_LINES+=("- ${COMMITS[idx]}")
-  done
-  if (( TOTAL_COMMITS > MAX_CHANGELOG_COMMITS )); then
-    OMITTED=$((TOTAL_COMMITS - MAX_CHANGELOG_COMMITS))
-    ENTRY_LINES+=("- *...and ${OMITTED} additional commits omitted*")
-  fi
-fi
-
-ENTRY_BLOCK="${(F)ENTRY_LINES}"
-if [[ -f "$CHANGELOG_FILE" ]]; then
-  GBV_ENTRY="$ENTRY_BLOCK" perl -0777 -i -e '
-    my $content = do { local $/; <> };
-    my $entry = $ENV{GBV_ENTRY} . "\n\n";
-    if ($content =~ /^(.*?\n## version\/)/s) {
-      $content =~ s/(?=## version\/)/$entry/;
-    } else {
-      $content .= "\n" . $entry;
-    }
-    print $content;
-  ' "$CHANGELOG_FILE"
-else
-  print -r -- "# Changelog\n\nAll notable changes across tagged \`version/X.Y.Z\` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.\n\n${ENTRY_BLOCK}\n" > "$CHANGELOG_FILE"
-fi
+python3 scripts/generate_changelog.py --next-version "$VERSION" --html-target "$DOCS_INDEX_FILE"
 
 git add "$TOML_FILE" "$PROPERTIES_FILE" "$MISE_FILE" "$README_FILE" "$DOCS_INDEX_FILE" "$CHANGELOG_FILE" "${SAMPLE_SETTINGS_FILES[@]}"
 git commit -m "chore(release): bump version to $VERSION"
