@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/3.2.0 (2026-12-28)
+
+- chore: target Java 26
+
 ## version/3.1.2 (2026-12-27)
 
 - chore(deps): update kotlinx-serialization to 1.13.0

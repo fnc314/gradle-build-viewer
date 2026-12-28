@@ -7,7 +7,7 @@
 
 Gradle plugins, standalone CLI, and interactive terminal UI for **self-reporting**, **aggregating**, **serving**, and **exploring** composite Gradle build metadata (included builds, projects, plugin IDs, extensions, intra-build and composite dependencies, grouped tasks, and safe properties) as structured JSON.
 
-- **Coordinates**: `dev.fnc314.gradle.plugins:gradle-build-viewer:3.1.2`
+- **Coordinates**: `dev.fnc314.gradle.plugins:gradle-build-viewer:3.2.0`
 - **Documentation & Dokka API Reference**: https://gradle-build-viewer.fnc314.dev/
 
 ## Plugins
@@ -30,7 +30,7 @@ Gradle plugins, standalone CLI, and interactive terminal UI for **self-reporting
 
 ```kotlin
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.settings") version "3.1.2"
+  id("dev.fnc314.gradle.plugins.build-viewer.settings") version "3.2.0"
 }
 
 // Optional: auto-apply the project plugin to all projects (defaults to false for Isolated Projects compatibility)
@@ -45,7 +45,7 @@ buildViewer {
 ```kotlin
 // Root build.gradle.kts
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.root") version "3.1.2"
+  id("dev.fnc314.gradle.plugins.build-viewer.root") version "3.2.0"
 }
 
 dependencies {
@@ -56,7 +56,7 @@ dependencies {
 ```kotlin
 // Each participating project's build.gradle.kts
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.project") version "3.1.2"
+  id("dev.fnc314.gradle.plugins.build-viewer.project") version "3.2.0"
 }
 ```
 
@@ -83,8 +83,8 @@ plugins {
 ./gradlew :viewBuildReport -PbuildReportSummary=true
 
 # Run the standalone executable CLI JAR outside Gradle
-java -jar gradle-build-viewer/build/libs/gradle-build-viewer-3.1.2-cli.jar --url http://127.0.0.1:8787/api/build-report.json
-java -jar gradle-build-viewer/build/libs/gradle-build-viewer-3.1.2-cli.jar --file build/reports/build-info/workspace-report.json --summary
+java -jar gradle-build-viewer/build/libs/gradle-build-viewer-3.2.0-cli.jar --url http://127.0.0.1:8787/api/build-report.json
+java -jar gradle-build-viewer/build/libs/gradle-build-viewer-3.2.0-cli.jar --file build/reports/build-info/workspace-report.json --summary
 ```
 
 ## Sample Builds
