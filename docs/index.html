@@ -89,7 +89,7 @@
 
     <section>
       <h2>Coordinates &amp; Plugins</h2>
-      <p>Published as <code>dev.fnc314.gradle.plugins:gradle-build-viewer:3.2.0</code>.</p>
+      <p>Published as <code>dev.fnc314.gradle.plugins:gradle-build-viewer:3.3.0</code>.</p>
       <table>
         <thead>
           <tr><th>Plugin ID</th><th>Target</th><th>Role</th></tr>
@@ -125,12 +125,12 @@
       <h2>Quick Start</h2>
       <pre><code>// settings.gradle.kts
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.settings") version "3.2.0"
+  id("dev.fnc314.gradle.plugins.build-viewer.settings") version "3.3.0"
 }
 
 // build.gradle.kts (root)
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.root") version "3.2.0"
+  id("dev.fnc314.gradle.plugins.build-viewer.root") version "3.3.0"
 }
 
 dependencies {
@@ -139,7 +139,7 @@ dependencies {
 
 // app/build.gradle.kts
 plugins {
-  id("dev.fnc314.gradle.plugins.build-viewer.project") version "3.2.0"
+  id("dev.fnc314.gradle.plugins.build-viewer.project") version "3.3.0"
 }
 
 // Run from workspace root
@@ -148,7 +148,7 @@ plugins {
 ./gradlew :viewBuildReport --no-daemon --console=plain
 
 // Or launch the standalone CLI JAR directly in any terminal
-java -jar gradle-build-viewer-3.2.0-cli.jar --url http://127.0.0.1:8787/api/build-report.json</code></pre>
+java -jar gradle-build-viewer-3.3.0-cli.jar --url http://127.0.0.1:8787/api/build-report.json</code></pre>
     </section>
 
     <section id="tasks">
@@ -171,6 +171,12 @@ java -jar gradle-build-viewer-3.2.0-cli.jar --url http://127.0.0.1:8787/api/buil
       <h2>Changelog</h2>
       <div class="changelog-list">
         <!-- CHANGELOG:START -->
+        <article class="changelog-release">
+          <h3>version/3.3.0 (2026-12-28)</h3>
+          <ul>
+          <li>docs: standardize changelog generation and add tasks/changelog sections to site</li>
+          </ul>
+        </article>
         <article class="changelog-release">
           <h3>version/3.2.0 (2026-12-28)</h3>
           <ul>
