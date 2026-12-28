@@ -1,13 +1,13 @@
 [env]
   GBV_WORKSPACE_ROOT = "{{config_root}}"
   GBV_PROJECT_VERSION = "3.1.2"
-  GBV_JAVA_VERSION = "27"
-  JAVA_VERSION = "27"
+  GBV_JAVA_VERSION = "26"
+  JAVA_VERSION = "26"
 
 [tools]
   arbitre = "3.1.0"
   "github:afadesigns/zshellcheck" = "1.8.1"
   gradle = "9.9.4"
-  java = "temurin-27.0.1.1+4"
+  java = "temurin-26.0.2.1+1"
   ktlint = "2.0.0"
   usage = "7.7.0"

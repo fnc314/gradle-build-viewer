@@ -83,7 +83,7 @@ Properties are limited to selected standard keys and `org.gradle.*`, `kotlin.*`,
 
 ## Build, test, and documentation commands
 
-Use the checked-in wrapper, `mise`, and version catalog (Gradle `9.9.4`, JDK `27`, Kotlin `2.5.0`).
+Use the checked-in wrapper, `mise`, and version catalog (Gradle `9.9.4`, JDK `26`, Kotlin `2.5.0`).
 
 | Command | Purpose |
 | --- | --- |

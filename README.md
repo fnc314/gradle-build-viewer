@@ -101,7 +101,7 @@ The standalone builds in `samples/` resolve the plugins from the Gradle Plugin P
 
 ## Development
 
-This repository uses [`mise`](https://mise.jdx.dev/) to manage JDK 27, Gradle 9.9.4, `arbitre`, `ktlint`, `zshellcheck`, and task workflows:
+This repository uses [`mise`](https://mise.jdx.dev/) to manage JDK 26, Gradle 9.9.4, `arbitre`, `ktlint`, `zshellcheck`, and task workflows:
 
 ```bash
 mise run check     # Runs ./gradlew check validatePlugins detekt :gradle-build-viewer:cliExecutableJar, samples, and Arbitre
